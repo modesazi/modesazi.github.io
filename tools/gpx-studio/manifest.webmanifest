@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "GPX Studio Mobile",
+  "short_name": "GPX Studio",
+  "description": "移动端户外 GPX 轨迹分析、离线底图缓存与 GPS 伴侣应用",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
