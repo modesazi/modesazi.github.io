@@ -98,6 +98,20 @@
         color: #f97316;
         text-decoration: underline;
       }
+      #boot-splash .bs-ver {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+        font-size: 10px;
+        line-height: 1;
+        color: #94a3b8;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+      }
+      .dark #boot-splash .bs-ver {
+        color: #475569;
+      }
       #boot-splash .bs-sheet {
         position: fixed;
         left: 12px;
@@ -131,10 +145,10 @@
         to { opacity: 1; }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-bgat0Mds.js"></script>
+    <script type="module" crossorigin src="./assets/index-Bt-R1pwP.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/vendor-react-B7WqtaQ7.js">
     <link rel="modulepreload" crossorigin href="./assets/vendor-maplibre-BiGRJDv0.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CelRmhmf.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-CUbWZLZS.css">
   </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-orange-500/30">
     <div id="root">
@@ -150,6 +164,7 @@
           <div class="bs-sub">正在加载地图与轨迹引擎…</div>
           <div class="bs-slow">网络较慢，正在继续加载 · <a href="">刷新重试</a></div>
         </div>
+        <div class="bs-ver">v1.0.0 (454acc6) · 12-05 22:10</div>
         <div class="bs-sheet" aria-hidden="true"></div>
       </div>
     </div>
