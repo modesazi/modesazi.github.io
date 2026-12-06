@@ -5,6 +5,7 @@
   },
   {
     "name": "艾泽拉斯羊皮卷",
-    "file": "./azeroth-parchment/azeroth-parchment.gpxstyle.json"
+    "file": "./azeroth-parchment/azeroth-parchment.gpxstyle.json",
+    "version": "2.0.0"
   }
 ]
