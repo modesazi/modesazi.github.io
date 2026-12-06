@@ -2,5 +2,9 @@
   {
     "name": "复古像素地形",
     "file": "./pixel-terrain/pixel-terrain.gpxstyle.json"
+  },
+  {
+    "name": "艾泽拉斯羊皮卷",
+    "file": "./azeroth-parchment/azeroth-parchment.gpxstyle.json"
   }
 ]
