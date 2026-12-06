@@ -39,9 +39,13 @@
   ],
   "contours": {
     "interval": 50,
-    "color": "#5c3d1e",
-    "majorAlpha": 182,
-    "minorAlpha": 96
+    "color": "#6B4A26",
+    "majorAlpha": 156,
+    "minorAlpha": 72,
+    "style": {
+      "method": "marching-squares",
+      "resolution": 512
+    }
   },
   "layers": [
     {
@@ -241,7 +245,7 @@
           9,
           0.6,
           14,
-          0.74
+          0.64
         ]
       }
     },
@@ -268,31 +272,11 @@
     },
     {
       "id": "terrain-relief",
-      "type": "hillshade",
-      "source": "terrain-dem",
+      "type": "raster",
+      "source": "relief",
       "minzoom": 5,
       "paint": {
-        "hillshade-illumination-direction": 315,
-        "hillshade-highlight-color": "#f0d69b",
-        "hillshade-shadow-color": "#4e2a10",
-        "hillshade-accent-color": "#7c4920",
-        "hillshade-exaggeration": [
-          "interpolate",
-          [
-            "linear"
-          ],
-          [
-            "zoom"
-          ],
-          5,
-          0.26,
-          10,
-          0.62,
-          14,
-          0.66,
-          16,
-          0.42
-        ]
+        "raster-fade-duration": 0
       }
     },
     {
@@ -312,11 +296,11 @@
             "zoom"
           ],
           9,
-          0.38,
+          0.25,
           12,
-          0.76,
+          0.62,
           15,
-          0.86
+          0.72
         ]
       }
     },
@@ -1974,5 +1958,55 @@
         "opacity": 0.8
       }
     }
+  },
+  "relief": {
+    "radius": 3,
+    "azimuth": 315,
+    "tones": [
+      {
+        "color": "#663A19",
+        "opacity": 0.7
+      },
+      {
+        "color": "#B27E42",
+        "opacity": 0.29
+      },
+      {
+        "color": "#F6E0AA",
+        "opacity": 0.48
+      }
+    ],
+    "strength": [
+      [
+        5,
+        0.4
+      ],
+      [
+        8,
+        0.68
+      ],
+      [
+        10,
+        0.85
+      ],
+      [
+        12,
+        0.92
+      ],
+      [
+        13,
+        0.72
+      ],
+      [
+        14,
+        0.62
+      ],
+      [
+        15,
+        0.5
+      ]
+    ],
+    "fullOpacitySlope": 0.25,
+    "toneWidth": 0.32
   }
 }
