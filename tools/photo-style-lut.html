@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<!-- photo-style-lut single-file build | git:0e36c87 | 2026-12-15T15:43:24.049Z -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="风格 LUT" />
+  <meta name="theme-color" content="#0b0c0e" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>照片风格 LUT</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0c0e'/%3E%3Ccircle cx='24' cy='26' r='12' fill='%23f0b45a' fill-opacity='0.9'/%3E%3Ccircle cx='40' cy='26' r='12' fill='%236cb4ff' fill-opacity='0.75'/%3E%3Ccircle cx='32' cy='40' r='12' fill='%23ff6b6b' fill-opacity='0.75'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%E7%85%A7%E7%89%87%E9%A3%8E%E6%A0%BC%20LUT%22%2C%22short_name%22%3A%22%E9%A3%8E%E6%A0%BC%20LUT%22%2C%22description%22%3A%22%E5%9C%A8%20iPhone%20Safari%20%E4%B8%AD%E9%80%9A%E8%BF%87%20AI%20%E9%A2%9C%E8%89%B2%E5%AF%B9%E5%BA%94%E5%85%B3%E7%B3%BB%E4%B8%8E%20WebGL2%203D%20LUT%20%E6%97%A0%E6%8D%9F%E8%B0%83%E6%95%B4%E7%85%A7%E7%89%87%E9%A3%8E%E6%A0%BC%22%2C%22start_url%22%3A%22.%2Fphoto-style-lut.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0c0e%22%2C%22theme_color%22%3A%22%230b0c0e%22%7D" />
+  <style>
+/* ==========================================================================
+   Photo Style LUT Web App - iPhone Safari Darkroom UI
+   Neutral dark surround prevents simultaneous color bias while grading photos.
+   ========================================================================== */
+
+:root {
+  --bg-base: #0b0c0e;
+  --bg-stage: #111214;
+  --bg-surface: #17191e;
+  --bg-elevated: #20232a;
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  --text-primary: #f5f6f8;
+  --text-secondary: #a1a7b3;
+  --text-muted: #6f7684;
+
+  --accent: #f0b45a;
+  --accent-strong: #f6c478;
+  --accent-ink: #17130c;
+  --danger: #ff6b6b;
+  --success: #4cd98c;
+  --info: #6cb4ff;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+.sr-only {
+  position: fixed;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--bg-base);
+}
+
+/* Top Navigation Bar */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  padding: calc(var(--safe-top) + 8px) calc(var(--safe-right) + 12px) 8px calc(var(--safe-left) + 12px);
+  background: rgba(11, 12, 14, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.top-bar-left,
+.top-bar-right {
+  display: flex;
+  align-items: center;
+}
+
+.top-bar-right {
+  justify-content: flex-end;
+}
+
+.top-title {
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.icon-btn:active {
+  background: var(--bg-elevated);
+}
+
+/* Main Screen Area */
+.screen-root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 16px);
+  gap: 16px;
+}
+
+.screen-root.editor-mode {
+  padding-top: 8px;
+  gap: 12px;
+}
+
+/* Cards & Surfaces */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+
+.card-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.card-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0 0 8px;
+}
+
+/* Hero on Home */
+.hero-card {
+  background: radial-gradient(circle at top right, rgba(240, 180, 90, 0.14), transparent 55%),
+              var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 24px;
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(240, 180, 90, 0.14);
+  color: var(--accent-strong);
+  border: 1px solid rgba(240, 180, 90, 0.25);
+}
+
+.hero-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hero-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* Status Pill */
+.status-pill {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.status-pill:active {
+  background: var(--bg-elevated);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-dot.ok { background: var(--success); }
+.status-dot.warn { background: var(--accent); }
+.status-dot.demo { background: var(--info); }
+
+.status-pill-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.status-pill-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, opacity 0.12s ease, background 0.12s ease;
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.btn:active {
+  transform: scale(0.985);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:active {
+  background: var(--accent-strong);
+}
+
+.btn-secondary {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-hairline);
+}
+
+.btn-secondary:active {
+  background: #2a2e37;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border-hairline);
+}
+
+.btn-danger {
+  background: rgba(255, 107, 107, 0.14);
+  color: #ff8e8e;
+  border-color: rgba(255, 107, 107, 0.25);
+}
+
+.btn-sm {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-row > .btn {
+  flex: 1;
+}
+
+/* Badges */
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-hairline);
+}
+
+.badge.p3 {
+  background: rgba(108, 180, 255, 0.14);
+  color: #93c8ff;
+  border-color: rgba(108, 180, 255, 0.28);
+}
+
+.badge.accent {
+  background: rgba(240, 180, 90, 0.14);
+  color: var(--accent-strong);
+  border-color: rgba(240, 180, 90, 0.28);
+}
+
+/* Session Recovery Card */
+.resume-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.resume-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--bg-stage);
+  flex-shrink: 0;
+  border: 1px solid var(--border-hairline);
+}
+
+.resume-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.resume-name {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.resume-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 2px 0 8px;
+}
+
+/* Photo Summary Strip (Style Input) */
+.photo-strip {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.photo-strip-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--bg-stage);
+  border: 1px solid var(--border-hairline);
+  flex-shrink: 0;
+}
+
+.photo-strip-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.photo-filename {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Reference Photos Grid */
+.ref-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ref-item {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-stage);
+}
+
+.ref-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ref-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ref-add-btn {
+  width: 76px;
+  height: 76px;
+  border-radius: 12px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* Inputs & Textareas (16px prevents iOS Safari auto-zoom on focus) */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.field-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.text-input,
+.select-input,
+.textarea-input {
+  width: 100%;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.text-input:focus,
+.select-input:focus,
+.textarea-input:focus {
+  border-color: var(--accent);
+}
+
+.textarea-input {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.mono-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.input-with-action {
+  display: flex;
+  gap: 8px;
+}
+
+.input-with-action .text-input {
+  flex: 1;
+}
+
+/* Prompt Suggestion Chips */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chip {
+  padding: 6px 11px;
+  font-size: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.chip:active {
+  background: #2b303a;
+  color: var(--text-primary);
+}
+
+.chip.active {
+  background: rgba(240, 180, 90, 0.16);
+  border-color: rgba(240, 180, 90, 0.45);
+  color: var(--accent-strong);
+}
+
+/* AI Provider Presets */
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.08s ease;
+}
+
+.preset-btn:active {
+  transform: scale(0.985);
+}
+
+.preset-btn.active {
+  background: rgba(240, 180, 90, 0.12);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(240, 180, 90, 0.3);
+}
+
+.preset-btn-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.preset-btn-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.preset-btn-tag.ok {
+  color: var(--success);
+}
+
+.preset-btn-tag.warn {
+  color: var(--accent-strong);
+}
+
+/* Recommendation Cards Grid */
+.rec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rec-card {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-hairline);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  transition: border-color 0.14s ease, transform 0.08s ease;
+}
+
+.rec-card:active {
+  transform: scale(0.985);
+}
+
+.rec-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(240, 180, 90, 0.35);
+}
+
+.rec-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--bg-stage);
+  overflow: hidden;
+}
+
+.rec-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rec-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rec-body {
+  padding: 10px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rec-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rec-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Editor Stage */
+.editor-stage {
+  position: relative;
+  width: 100%;
+  min-height: 260px;
+  max-height: 54dvh;
+  background: var(--bg-stage);
+  border-radius: 16px;
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.editor-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 54dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.stage-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(11, 12, 14, 0.72);
+  color: var(--text-primary);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.stage-pill-right {
+  left: auto;
+  right: 10px;
+}
+
+.split-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.65);
+}
+
+.split-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(17, 18, 20, 0.88);
+  border: 2px solid #fff;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Slider */
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.range-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 34px;
+  background: transparent;
+  margin: 0;
+}
+
+.range-slider::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+}
+
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fff;
+  margin-top: -10.5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.slider-val {
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Segmented Toggle */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-hairline);
+}
+
+.segmented.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.segmented button {
+  min-height: 38px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmented button.active {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+/* Tool Grid in Editor */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+/* Switch Row */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.switch-input {
+  position: relative;
+  width: 50px;
+  height: 30px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease;
+}
+
+.switch-input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s ease;
+}
+
+.switch-input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switch-input:checked::after {
+  transform: translateX(20px);
+}
+
+/* Callout / Notice Box */
+.callout {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+.callout.warn {
+  background: rgba(240, 180, 90, 0.1);
+  border-color: rgba(240, 180, 90, 0.28);
+  color: #f4d39e;
+}
+
+.callout.danger {
+  background: rgba(255, 107, 107, 0.1);
+  border-color: rgba(255, 107, 107, 0.3);
+  color: #ffb1b1;
+}
+
+.callout.info {
+  background: rgba(108, 180, 255, 0.1);
+  border-color: rgba(108, 180, 255, 0.28);
+  color: #b4d8ff;
+}
+
+.callout strong {
+  color: var(--text-primary);
+}
+
+.raw-pre {
+  margin: 8px 0 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 180px;
+  overflow: auto;
+}
+
+/* LUT Library Item */
+.lut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lut-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+}
+
+.lut-item-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.lut-item-title {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lut-item-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Loading Overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(7, 8, 10, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.loading-card {
+  width: 100%;
+  max-width: 320px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.loading-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.progress-bar-wrap {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.15s ease;
+}
+
+/* Bottom Sheet Modal */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet-panel {
+  width: 100%;
+  max-width: 640px;
+  max-height: 86dvh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-strong);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 18px calc(var(--safe-bottom) + 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.export-preview-img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--bg-stage);
+  border: 1px solid var(--border-hairline);
+}
+
+/* Toast */
+.toast-root {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--safe-bottom) + 20px);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background: rgba(32, 35, 42, 0.96);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  max-width: 92vw;
+  text-align: center;
+}
+
+/* Divider */
+.divider {
+  height: 1px;
+  background: var(--border-hairline);
+  margin: 4px 0;
+}
+
+/* Sticky bottom CTA inside screens */
+.sticky-cta {
+  position: sticky;
+  bottom: calc(var(--safe-bottom) + 12px);
+  padding-top: 8px;
+  background: linear-gradient(to top, var(--bg-base) 70%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button id="btn-back" class="icon-btn hidden" type="button" aria-label="返回">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+      </div>
+      <h1 id="top-title" class="top-title">照片风格 LUT</h1>
+      <div class="top-bar-right">
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="设置">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="screen-root" class="screen-root"></main>
+  </div>
+
+  <!-- Hidden reusable file inputs -->
+  <input id="input-photo-library" type="file" accept="image/*,.heic,.heif" class="sr-only" />
+  <input id="input-photo-camera" type="file" accept="image/*" capture="environment" class="sr-only" />
+  <input id="input-ref-photos" type="file" accept="image/*,.heic,.heif" multiple class="sr-only" />
+  <input id="input-import-cube" type="file" accept=".cube,text/plain" class="sr-only" />
+
+  <!-- Global overlays -->
+  <div id="loading-overlay" class="overlay hidden" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div id="loading-title" class="loading-title">处理中…</div>
+      <div id="loading-subtitle" class="loading-subtitle"></div>
+      <div id="loading-progress-wrap" class="progress-bar-wrap hidden">
+        <div id="loading-progress-fill" class="progress-bar-fill"></div>
+      </div>
+      <button id="btn-loading-cancel" class="btn btn-ghost btn-sm hidden" type="button">取消</button>
+    </div>
+  </div>
+
+  <div id="sheet-backdrop" class="sheet-backdrop hidden">
+    <div id="sheet-panel" class="sheet-panel" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script>
+(()=>{var s=[{id:"openai-compatible",label:"OpenAI 兼容格式 (Chat Completions + Vision)",endpointPlaceholder:"例如 https://your-api-host/v1/chat/completions",modelPlaceholder:"例如 gpt-4.1-mini / deepseek-flash / 任意视觉模型名",defaultAuthMode:"bearer"},{id:"anthropic",label:"Anthropic Messages 格式",endpointPlaceholder:"例如 https://your-api-host/v1/messages",modelPlaceholder:"例如 claude-3-7-sonnet / 任意兼容模型名",defaultAuthMode:"x-api-key"},{id:"gemini",label:"Gemini generateContent 格式",endpointPlaceholder:"例如 https://your-api-host/v1beta/models/{model}:generateContent",modelPlaceholder:"例如 gemini-2.5-flash / 任意兼容模型名",defaultAuthMode:"x-goog-api-key"},{id:"custom",label:"自定义 JSON 请求模板",endpointPlaceholder:"https://your-custom-endpoint",modelPlaceholder:"模型名称（填入 {{model}}）",defaultAuthMode:"bearer"}],D0=Object.freeze([Object.freeze({id:"opencode-go",label:"OpenCode Go",tag:"CORS 受限",corsDirectSupported:!1,protocol:"openai-compatible",endpoint:"https://opencode.ai/zen/go/v1/chat/completions",model:"deepseek-v4.1-flash",suggestedModels:["deepseek-v4.1-flash","glm-5.4","glm-5.3-flash","mimo-v2.6-flash"],authMode:"bearer",useJsonResponseFormat:!0,extraHeadersJson:'{"x-opencode-session": "photo-style-lut"}',note:"已填入 OpenCode Go 地址、视觉模型及必需的 x-opencode-session 请求头。注意：OpenCode Go 官方接口当前未开放浏览器跨域（CORS），手机/电脑网页直连会被拦截，如需使用请改填支持 CORS 的个人代理地址。"}),Object.freeze({id:"deepseek",label:"DeepSeek",tag:"支持直连",corsDirectSupported:!0,protocol:"openai-compatible",endpoint:"https://api.deepseek.com/chat/completions",model:"deepseek-flash",suggestedModels:["deepseek-flash"],authMode:"bearer",useJsonResponseFormat:!0,extraHeadersJson:"",note:"DeepSeek 官方接口支持浏览器直连（CORS）。请保持使用支持视觉输入的 deepseek-flash（deepseek-v4-pro 为纯文本模型，传图会报 400）。"}),Object.freeze({id:"openrouter",label:"OpenRouter",tag:"支持直连",corsDirectSupported:!0,protocol:"openai-compatible",endpoint:"https://openrouter.ai/api/v1/chat/completions",model:"google/gemini-3.5-flash",suggestedModels:["google/gemini-3.5-flash","openai/gpt-4.1-mini","openai/gpt-4o-mini","deepseek/deepseek-v4.1-flash"],authMode:"bearer",useJsonResponseFormat:!0,extraHeadersJson:"",note:"OpenRouter 支持浏览器直连（CORS），一个密钥即可切换多家支持看图的模型，可点下方推荐模型或手填任意 OpenRouter 视觉模型 ID。"}),Object.freeze({id:"openai",label:"OpenAI",tag:"支持直连",corsDirectSupported:!0,protocol:"openai-compatible",endpoint:"https://api.openai.com/v1/chat/completions",model:"gpt-4.1-mini",suggestedModels:["gpt-4.1-mini","gpt-4o-mini","gpt-4.1","gpt-4o"],authMode:"bearer",useJsonResponseFormat:!0,extraHeadersJson:"",note:"OpenAI 官方接口支持浏览器直连（CORS）。推荐 gpt-4.1-mini 或 gpt-4o-mini，速度快且稳定支持看图与 JSON 输出。"})]);function Q5($){return String($||"").trim().replace(/\/+$/,"").toLowerCase()}function A0($){let Z=Q5($?.endpoint);if(!Z)return null;return D0.find((Y)=>Q5(Y.endpoint)===Z)||null}function Y5($,Z){let Y=D0.find((Q)=>Q.id===Z);if(!Y)return{...a,...$};return{...a,...$,protocol:Y.protocol,endpoint:Y.endpoint,model:Y.model,authMode:Y.authMode,useJsonResponseFormat:Y.useJsonResponseFormat,extraHeadersJson:Y.extraHeadersJson}}var V8=JSON.stringify({model:"{{model}}",messages:[{role:"system",content:"{{systemPrompt}}"},{role:"user",content:"{{userPrompt}}",images:"{{imagesBase64}}"}]},null,2),a=Object.freeze({protocol:"openai-compatible",endpoint:"",model:"",apiKey:"",authMode:"bearer",customAuthHeaderName:"Authorization",extraHeadersJson:"",useJsonResponseFormat:!0,customBodyTemplate:V8,customResponsePath:"choices.0.message.content",timeoutSeconds:60,lutSize:33,exportFormat:"image/jpeg",jpegQuality:0.96,aiMaxImageDim:768,localDemoMode:!1});function c0(){try{let $=typeof localStorage<"u"?localStorage.getItem("photo_style_lut_settings_v1"):null;if(!$)return{...a};let Z=JSON.parse($);return{...a,...Z,lutSize:Z.lutSize===64?64:33,jpegQuality:typeof Z.jpegQuality==="number"&&Z.jpegQuality>=0.7&&Z.jpegQuality<=1?Z.jpegQuality:a.jpegQuality,aiMaxImageDim:typeof Z.aiMaxImageDim==="number"&&Z.aiMaxImageDim>=384&&Z.aiMaxImageDim<=1536?Z.aiMaxImageDim:a.aiMaxImageDim}}catch{return{...a}}}function n0($){let Z={...a,...$};if(typeof localStorage<"u")localStorage.setItem("photo_style_lut_settings_v1",JSON.stringify(Z));return Z}function K5(){let $=c0();return $.apiKey="",n0($)}function M0($){if($.localDemoMode)return!0;let Z=Boolean($.endpoint&&$.endpoint.trim()),Y=$.protocol==="custom"?!0:Boolean($.model&&$.model.trim()),K=$.authMode==="none"||Boolean($.apiKey&&$.apiKey.trim());return Z&&Y&&K}function j0($){if($.localDemoMode)return[];let Z=[];if(!$.endpoint||!$.endpoint.trim())Z.push("接口地址（Endpoint URL）");if($.protocol!=="custom"&&(!$.model||!$.model.trim()))Z.push("模型名称（Model）");if($.authMode!=="none"&&(!$.apiKey||!$.apiKey.trim()))Z.push("API 密钥");return Z}function W8($=3000){return new Promise((Z,Y)=>{if(typeof indexedDB>"u"){Y(Error("当前环境不支持 IndexedDB"));return}let Q=!1,K=setTimeout(()=>{if(!Q)Q=!0,Y(Error("IndexedDB 打开超时"))},$),G;try{G=indexedDB.open("photo_style_lut_db",1)}catch(V){clearTimeout(K),Y(V);return}G.onupgradeneeded=()=>{let V=G.result;if(!V.objectStoreNames.contains("session"))V.createObjectStore("session");if(!V.objectStoreNames.contains("luts"))V.createObjectStore("luts",{keyPath:"id"}).createIndex("createdAt","createdAt",{unique:!1})},G.onsuccess=()=>{if(!Q)Q=!0,clearTimeout(K),Z(G.result);else G.result.close()},G.onerror=()=>{if(!Q)Q=!0,clearTimeout(K),Y(G.error||Error("IndexedDB 打开失败"))},G.onblocked=()=>{if(!Q)Q=!0,clearTimeout(K),Y(Error("IndexedDB 被占用"))}})}function X0($,Z,Y){return W8().then((Q)=>new Promise((K,G)=>{let V=Q.transaction($,Z),W=V.objectStore($),J;try{J=Y(W,V)}catch(X){Q.close(),G(X);return}V.oncomplete=()=>{Q.close(),K(J&&"result"in J?J.result:J)},V.onerror=()=>{Q.close(),G(V.error||Error("IndexedDB 事务失败"))},V.onabort=()=>{Q.close(),G(V.error||Error("IndexedDB 事务中止"))}}))}async function G5($){let Z={...$,updatedAt:Date.now()};await X0("session","readwrite",(Y)=>Y.put(Z,"current"))}async function l0(){try{return await X0("session","readonly",(Z)=>Z.get("current"))||null}catch{return null}}async function V5(){try{await X0("session","readwrite",($)=>$.delete("current"))}catch{}}async function i0({title:$,description:Z,size:Y,colorSpace:Q,cubeText:K}){let G={id:`lut_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,title:$||"未命名 LUT",description:Z||"",size:Y,colorSpace:Q||"srgb",cubeText:K,createdAt:Date.now()};return await X0("luts","readwrite",(V)=>V.put(G)),G}async function W5(){try{let $=await X0("luts","readonly",(Z)=>Z.getAll());return Array.isArray($)?$.sort((Z,Y)=>Y.createdAt-Z.createdAt):[]}catch{return[]}}async function X5($){await X0("luts","readwrite",(Z)=>Z.delete($))}var X8=new TextDecoder("latin1"),J5=new Uint32Array(256);for(let $=0;$<256;$++){let Z=$;for(let Y=0;Y<8;Y++)Z=Z&1?3988292384^Z>>>1:Z>>>1;J5[$]=Z>>>0}function J8($,Z=0,Y=$.length-Z){let Q=4294967295,K=Z+Y;for(let G=Z;G<K;G++)Q=J5[(Q^$[G])&255]^Q>>>8;return(Q^4294967295)>>>0}function R0($,Z){return $[Z]<<8|$[Z+1]}function o($,Z){return($[Z]<<24>>>0|$[Z+1]<<16|$[Z+2]<<8|$[Z+3])>>>0}function u($,Z,Y){$[Z]=Y>>>24&255,$[Z+1]=Y>>>16&255,$[Z+2]=Y>>>8&255,$[Z+3]=Y&255}function O0($,Z,Y){$[Z]=Y>>>8&255,$[Z+1]=Y&255}function d($,Z,Y){for(let Q=0;Q<Y.length;Q++)$[Z+Q]=Y.charCodeAt(Q)&255}function i($,Z,Y){return X8.decode($.subarray(Z,Z+Y))}function U8($,Z,Y){if(Z+Y.length>$.length)return!1;for(let Q=0;Q<Y.length;Q++)if($[Z+Q]!==Y[Q])return!1;return!0}function U5($){if(!$||$.length<132)return{colorSpace:"srgb",profileName:""};let Z=o($,128),Y="",Q=null,K=Math.min(Z,64);for(let V=0;V<K;V++){let W=132+V*12;if(W+12>$.length)break;let J=i($,W,4),X=o($,W+4),_=o($,W+8);if(X+_>$.length)continue;if(J==="desc"&&_>=12){let D=i($,X,4);if(D==="desc"&&_>=12){let k=o($,X+8),O=Math.min(k,_-12,128);Y=i($,X+12,O).replace(/\0+$/,"").trim()}else if(D==="mluc"&&_>=28){let k=o($,X+20),O=o($,X+24);if(X+O+k<=$.length){let q=[];for(let M=0;M+1<Math.min(k,256);M+=2){let E=R0($,X+O+M);if(E>0)q.push(String.fromCharCode(E))}Y=q.join("").trim()}}}else if(J==="rXYZ"&&_>=20){let D=o($,X+8);Q=(D>2147483647?D-4294967296:D)/65536}}let G=Y.toLowerCase();if(G.includes("display p3")||G.includes("dci-p3")||G.includes("apple wide color")||/\bp3\b/.test(G))return{colorSpace:"display-p3",profileName:Y};if(G.includes("srgb"))return{colorSpace:"srgb",profileName:Y};if(Q!==null&&Q>0.475&&Q<0.62)return{colorSpace:"display-p3",profileName:Y||"Wide Gamut P3"};return{colorSpace:"srgb",profileName:Y}}function _5($){if($.length<4||$[0]!==255||$[1]!==216)return null;let Z=new Map,Y=0,Q=2;while(Q+4<=$.length){if($[Q]!==255)break;while(Q<$.length&&$[Q]===255)Q++;if(Q>=$.length)break;let K=$[Q++];if(K===218||K===217)break;if(K===1||K>=208&&K<=215)continue;if(Q+2>$.length)break;let G=R0($,Q);if(G<2||Q+G>$.length)break;if(K===226&&G>16){if(i($,Q+2,12)==="ICC_PROFILE\x00"){let W=$[Q+14],J=$[Q+15];if(W>=1&&J>=1)Y=J,Z.set(W,$.subarray(Q+16,Q+G))}}Q+=G}if(Y>0&&Z.size===Y){let K=0;for(let J=1;J<=Y;J++){let X=Z.get(J);if(!X)return{colorSpace:"srgb",profileName:"",iccProfileBytes:null,format:"jpeg"};K+=X.length}let G=new Uint8Array(K),V=0;for(let J=1;J<=Y;J++){let X=Z.get(J);G.set(X,V),V+=X.length}let W=U5(G);return{colorSpace:W.colorSpace,profileName:W.profileName,iccProfileBytes:G,format:"jpeg"}}return{colorSpace:"srgb",profileName:"",iccProfileBytes:null,format:"jpeg"}}function q5($){if(!U8($,0,[137,80,78,71,13,10,26,10]))return null;let Y=8,Q=null,K="",G=!1,V=!1;while(Y+12<=$.length){let W=o($,Y),J=i($,Y+4,4),X=Y+8;if(X+W+4>$.length)break;if(J==="cICP"&&W>=4){G=!0;let _=$[X];if(_===12)Q="display-p3",K="Display P3 (cICP)";else if(_===1)Q="srgb",K="sRGB (cICP)"}else if(J==="iCCP"&&W>2){V=!0;let _=X,D=Math.min(X+80,X+W);while(_<D&&$[_]!==0)_++;let k=i($,X,_-X);if(!K)K=k;let O=k.toLowerCase();if(!Q){if(O.includes("display p3")||O.includes("p3")||O.includes("wide"))Q="display-p3";else if(O.includes("srgb"))Q="srgb"}}else if(J==="sRGB"){if(!Q)Q="srgb",K="sRGB"}else if(J==="IDAT")break;Y=X+W+4}return{colorSpace:Q||"srgb",profileName:K,iccProfileBytes:null,hasCicp:G,hasIccp:V,format:"png"}}function _8($){if($.length<12)return null;if(i($,4,4)!=="ftyp")return null;let Z=i($,8,4).toLowerCase(),Q=new Set(["heic","heix","hevc","hevx","mif1","msf1","heim","heis"]).has(Z),K=Math.min($.length-12,262144);for(let G=4;G<K;G++)if($[G]===99&&$[G+1]===111&&$[G+2]===108&&$[G+3]===114){let V=o($,G-4);if(V<12||G-4+V>$.length)continue;let W=i($,G+4,4);if(W==="nclx"&&V>=18){let J=R0($,G+8);if(J===12)return{colorSpace:"display-p3",profileName:"Display P3 (HEIC nclx)",iccProfileBytes:null,format:Q?"heic":Z};if(J===1)return{colorSpace:"srgb",profileName:"sRGB (HEIC nclx)",iccProfileBytes:null,format:Q?"heic":Z}}else if((W==="prof"||W==="rICC")&&V>140){let J=$.slice(G+8,G-4+V),X=U5(J);return{colorSpace:X.colorSpace,profileName:X.profileName,iccProfileBytes:J,format:Q?"heic":Z}}}return{colorSpace:"srgb",profileName:"",iccProfileBytes:null,format:Q?"heic":Z}}function D5($){let Z=$ instanceof Uint8Array?$:new Uint8Array($),Y=_5(Z);if(Y)return Y;let Q=q5(Z);if(Q)return Q;let K=_8(Z);if(K)return K;return{colorSpace:"srgb",profileName:"",iccProfileBytes:null,format:"unknown"}}function M5($,Z=null){if($){let Y=($.type||"").toLowerCase(),Q=($.name||"").toLowerCase();if(Y.includes("heic")||Y.includes("heif")||Q.endsWith(".heic")||Q.endsWith(".heif"))return!0}if(Z&&Z.length>=12){if(i(Z,4,4)==="ftyp"){let Q=i(Z,8,4).toLowerCase();if(["heic","heix","hevc","hevx","mif1","msf1","heim","heis"].includes(Q))return!0}}return!1}function q8(){function Y(z){return z+3&-4}function Q(z){let F=z.length+1,L=Y(12+F+4+4+2+1+67),N=new Uint8Array(L);return d(N,0,"desc"),u(N,8,F),d(N,12,z),N}function K(z){let F=Y(8+z.length+1),L=new Uint8Array(F);return d(L,0,"text"),d(L,8,z),L}function G(z){let F=Math.round(z*65536);return F<0?4294967296+F>>>0:F>>>0}function V(z,F,L){let N=new Uint8Array(20);return d(N,0,"XYZ "),u(N,8,G(z)),u(N,12,G(F)),u(N,16,G(L)),N}function W(){let z=new Uint8Array(32);return d(z,0,"para"),O0(z,8,3),u(z,12,G(2.4)),u(z,16,G(0.9478672985781991)),u(z,20,G(0.05213270142180095)),u(z,24,G(0.07739938080495357)),u(z,28,G(0.04045)),z}let J=Q("Display P3"),X=K("Public Domain Display P3"),_=V(0.950455,1,1.08905),D=V(0.515121,0.241196,-0.001053),k=V(0.291977,0.692245,0.041885),O=V(0.157104,0.066574,0.784073),q=W(),M=[["desc",J],["cprt",X],["wtpt",_],["rXYZ",D],["gXYZ",k],["bXYZ",O],["rTRC",q]],E=9,R=132+E*12,j=new Map;for(let[z,F]of M)j.set(z,{offset:R,size:F.length,data:F}),R+=F.length;let S=R,I=new Uint8Array(S);u(I,0,S),d(I,4,"APPL"),I[8]=4,I[9]=48,d(I,12,"mntr"),d(I,16,"RGB "),d(I,20,"XYZ "),O0(I,24,2024),O0(I,26,1),O0(I,28,1),d(I,36,"acsp"),d(I,40,"APPL"),u(I,64,0),u(I,68,G(0.9642)),u(I,72,G(1)),u(I,76,G(0.8249)),u(I,128,E),[["desc",j.get("desc")],["cprt",j.get("cprt")],["wtpt",j.get("wtpt")],["rXYZ",j.get("rXYZ")],["gXYZ",j.get("gXYZ")],["bXYZ",j.get("bXYZ")],["rTRC",j.get("rTRC")],["gTRC",j.get("rTRC")],["bTRC",j.get("rTRC")]].forEach(([z,F],L)=>{let N=132+L*12;d(I,N,z),u(I,N+4,F.offset),u(I,N+8,F.size)});for(let[,z]of j)I.set(z.data,z.offset);return I}function D8($,Z){if($.length<4||$[0]!==255||$[1]!==216)return $;let Y=_5($);if(Y&&Y.iccProfileBytes&&Y.colorSpace==="display-p3")return $;let Q=2;if($.length>6&&$[2]===255&&$[3]===224){let _=R0($,4);if(4+_<=$.length)Q=4+_}let K=65519,G=Math.ceil(Z.length/K),V=[],W=0;for(let _=0;_<G;_++){let D=_*K,k=Math.min(D+K,Z.length),O=Z.subarray(D,k),q=16+O.length,M=new Uint8Array(2+q);M[0]=255,M[1]=226,O0(M,2,q),d(M,4,"ICC_PROFILE\x00"),M[16]=_+1,M[17]=G,M.set(O,18),V.push(M),W+=M.length}let J=new Uint8Array($.length+W);J.set($.subarray(0,Q),0);let X=Q;for(let _ of V)J.set(_,X),X+=_.length;return J.set($.subarray(Q),X),J}function M8($){let Z=q5($);if(!Z)return $;if(Z.hasCicp||Z.hasIccp&&Z.colorSpace==="display-p3")return $;let Q=16+o($,8)+4;if(Q>$.length)return $;let K=new Uint8Array(16);u(K,0,4),d(K,4,"cICP"),K[8]=12,K[9]=13,K[10]=0,K[11]=1;let G=J8(K,4,8);u(K,12,G);let V=new Uint8Array($.length+K.length);return V.set($.subarray(0,Q),0),V.set(K,Q),V.set($.subarray(Q),Q+K.length),V}async function C0($,{colorSpace:Z,iccProfileBytes:Y=null}){if(Z!=="display-p3")return $;let Q=await $.arrayBuffer(),K=new Uint8Array(Q);if($.type==="image/jpeg"){let G=Y&&Y.length>=132?Y:q8(),V=D8(K,G);return new Blob([V],{type:"image/jpeg"})}if($.type==="image/png"){let G=M8(K);return new Blob([G],{type:"image/png"})}return $}var O8=[1.2249401763,-0.2249401763,0,-0.0420569547,1.0420569547,0,-0.0196375546,-0.0786360456,1.0982736002],k8=[0.8224619687,0.1775380313,0,0.0331941989,0.9668058011,0,0.0170826307,0.0723974407,0.9105199286];function P($){return $<0?0:$>1?1:$}function J0($){let Z=Math.abs($),Y=Z<=0.04045?Z/12.92:Math.pow((Z+0.055)/1.055,2.4);return $<0?-Y:Y}function U0($){let Z=Math.abs($),Y=Z<=0.0031308?12.92*Z:1.055*Math.pow(Z,0.4166666666666667)-0.055;return $<0?-Y:Y}function O5($,Z,Y,Q){return[$[0]*Z+$[1]*Y+$[2]*Q,$[3]*Z+$[4]*Y+$[5]*Q,$[6]*Z+$[7]*Y+$[8]*Q]}function k5($,Z,Y){let Q=J0($),K=J0(Z),G=J0(Y),[V,W,J]=O5(O8,Q,K,G);return[U0(V),U0(W),U0(J)]}function z5($,Z,Y){let Q=J0($),K=J0(Z),G=J0(Y),[V,W,J]=O5(k8,Q,K,G);return[U0(V),U0(W),U0(J)]}function F5($,Z,Y){let Q=Math.max($,Z,Y),K=Math.min($,Z,Y),G=(Q+K)*0.5,V=Q-K;if(V<0.0000001)return[0,0,G];let W=G>0.5?V/(2-Q-K):V/(Q+K),J;if(Q===$)J=(Z-Y)/V+(Z<Y?6:0);else if(Q===Z)J=(Y-$)/V+2;else J=($-Z)/V+4;return[J/6,W,G]}function r0($,Z,Y){let Q=Y;if(Q<0)Q+=1;if(Q>1)Q-=1;if(Q<0.16666666666666666)return $+(Z-$)*6*Q;if(Q<0.5)return Z;if(Q<0.6666666666666666)return $+(Z-$)*(0.6666666666666666-Q)*6;return $}function L5($,Z,Y){let Q=($%1+1)%1,K=P(Z),G=P(Y);if(K<0.0000001)return[G,G,G];let V=G<0.5?G*(1+K):G+K-G*K,W=2*G-V;return[r0(W,V,Q+0.3333333333333333),r0(W,V,Q),r0(W,V,Q-0.3333333333333333)]}function P0($,Z,Y){return 0.2126*$+0.7152*Z+0.0722*Y}function t(){if(typeof document>"u")return{canvas2d:!1,webgl2:!1,screenP3:!1};let $=typeof window<"u"&&typeof window.matchMedia==="function"&&window.matchMedia("(color-gamut: p3)").matches,Z=!1;try{let Q=document.createElement("canvas");Q.width=1,Q.height=1;let K=Q.getContext("2d",{colorSpace:"display-p3"});Z=Boolean(K&&K.getContextAttributes&&K.getContextAttributes().colorSpace==="display-p3")}catch{Z=!1}let Y=!1;try{let Q=document.createElement("canvas");Q.width=1,Q.height=1;let K=Q.getContext("webgl2");if(K&&"drawingBufferColorSpace"in K)K.drawingBufferColorSpace="display-p3",Y=K.drawingBufferColorSpace==="display-p3"}catch{Y=!1}return{canvas2d:Z,webgl2:Y,screenP3:$}}function Q0($){return new Promise((Z,Y)=>{let Q=URL.createObjectURL($),K=new Image;K.decoding="async",K.onload=async()=>{try{if(typeof K.decode==="function")await K.decode().catch(()=>{})}finally{URL.revokeObjectURL(Q)}Z({element:K,width:K.naturalWidth||K.width,height:K.naturalHeight||K.height})},K.onerror=()=>{URL.revokeObjectURL(Q),Y(Error("无法解码图片文件"))},K.src=Q})}function z8($,Z,Y){return new Promise((Q,K)=>{$.toBlob((G)=>{if(G)Q(G);else K(Error("画布导出失败（可能超出浏览器内存限制）"))},Z,Y)})}function k0($,Z,Y,Q,K="srgb"){let G=Math.min(1,Q/Math.max(Z,Y)),V=Math.max(1,Math.round(Z*G)),W=Math.max(1,Math.round(Y*G)),J=t(),X=K==="display-p3"&&J.canvas2d?"display-p3":"srgb",_=document.createElement("canvas");_.width=V,_.height=W;let D=_.getContext("2d",{colorSpace:X});return D.imageSmoothingEnabled=!0,D.imageSmoothingQuality="high",D.drawImage($,0,0,V,W),{canvas:_,width:V,height:W,colorSpace:X}}async function T0($,Z=768,Y=0.84){let{element:Q,width:K,height:G}=await Q0($),{canvas:V,width:W,height:J}=k0(Q,K,G,Z,"srgb"),X=V.toDataURL("image/jpeg",Y);V.width=0,V.height=0;let _=X.slice(X.indexOf(",")+1);return{dataUrl:X,base64:_,mimeType:"image/jpeg",width:W,height:J}}async function o0($,Z,Y,Q=360){let{canvas:K}=k0($,Z,Y,Q,"srgb"),G=K.toDataURL("image/jpeg",0.8);return K.width=0,K.height=0,G}async function F8($,Z,Y,Q,K){let G=t(),V=Q==="display-p3"&&G.canvas2d?"display-p3":"srgb",W=document.createElement("canvas");W.width=Z,W.height=Y;let J=W.getContext("2d",{colorSpace:V});if(!J)throw Error("无法创建 HEIC 转换画布");J.drawImage($,0,0,Z,Y);let X=await z8(W,"image/jpeg",0.96);return W.width=0,W.height=0,X=await C0(X,{colorSpace:Q,iccProfileBytes:K}),X}async function N5($,{maxPreviewDim:Z=1600}={}){let Y=await $.arrayBuffer(),Q=new Uint8Array(Y),K=D5(Q),G=M5($,Q)||K.format==="heic",V;try{V=await Q0($)}catch{if(G)throw Error("当前浏览器不支持直接解码 HEIC 照片。请在 iPhone / Mac 的 Safari 中打开，或先在相册中导出为 JPEG/PNG 后重试。");throw Error("无法读取这张图片，请确认文件未损坏并重试。")}let W=$,J=!1,X="";if(G)if(V.width*V.height<=25000000)try{W=await F8(V.element,V.width,V.height,K.colorSpace,K.iccProfileBytes),J=!0}catch{W=$,X="图片像素较高，保留原始 HEIC 进行按块导出以避免内存不足"}else X="高像素 HEIC（>25MP），将直接按原图分块导出以节省内存";let _=k0(V.element,V.width,V.height,Z,K.colorSpace),D=await o0(V.element,V.width,V.height,360),k=($.name||"photo.jpg").replace(/\.[^.]+$/,""),O=J?`${k}.jpg`:$.name||"photo.jpg";return{blob:W,fileName:O,originalWidth:V.width,originalHeight:V.height,colorSpace:K.colorSpace,profileName:K.profileName||(K.colorSpace==="display-p3"?"Display P3":"sRGB"),iccProfileBytes:K.iccProfileBytes||null,wasHeic:G,wasHeicConverted:J,heicNote:X,previewCanvas:_.canvas,previewWidth:_.width,previewHeight:_.height,thumbDataUrl:D}}var H5=[{key:"reds",center:0,width:0.08888888888888889},{key:"oranges",center:0.08333333333333333,width:0.08888888888888889},{key:"yellows",center:0.16666666666666666,width:0.08888888888888889},{key:"greens",center:0.3333333333333333,width:0.1388888888888889},{key:"cyans",center:0.5,width:0.1111111111111111},{key:"blues",center:0.625,width:0.125},{key:"purples",center:0.7777777777777778,width:0.1111111111111111},{key:"magentas",center:0.9027777777777778,width:0.09722222222222222}],L8=Object.freeze({exposure:0,contrast:0,highlights:0,shadows:0,whites:0,blacks:0,temperature:0,tint:0,saturation:0,vibrance:0,fade:0,splitTone:{shadows:[0,0,0],midtones:[0,0,0],highlights:[0,0,0]},curves:{master:[[0,0],[0.25,0.25],[0.5,0.5],[0.75,0.75],[1,1]],red:[[0,0],[1,1]],green:[[0,0],[1,1]],blue:[[0,0],[1,1]]},hsl:{}});function _0($){return typeof $==="number"&&Number.isFinite($)}function p($,Z,Y,Q=0){if(!_0($))return Q;return $<Z?Z:$>Y?Y:$}function a0($,Z=0,Y=1){if(!Array.isArray($)||$.length!==3)return null;let Q=[];for(let K=0;K<3;K++){if(!_0($[K]))return null;Q.push(p($[K],Z,Y))}return Q}function E0($,Z,Y){if($==null)return[[0,0],[1,1]];if(!Array.isArray($)||$.length<2||$.length>16)return Z.push(`${Y} 曲线控制点数量无效（需 2~16 个点）`),[[0,0],[1,1]];let Q=[];for(let G of $){if(!Array.isArray(G)||G.length!==2||!_0(G[0])||!_0(G[1]))return Z.push(`${Y} 曲线包含非法坐标点`),[[0,0],[1,1]];Q.push([P(G[0]),P(G[1])])}Q.sort((G,V)=>G[0]-V[0]);let K=[];for(let G of Q)if(K.length===0||Math.abs(G[0]-K[K.length-1][0])>0.0001)K.push(G);else K[K.length-1]=G;if(K.length<2)return[[0,0],[1,1]];if(K[0][0]>0)K.unshift([0,K[0][1]]);if(K[K.length-1][0]<1)K.push([1,K[K.length-1][1]]);return K}function x0($){let Z=[];if(!$||typeof $!=="object"||Array.isArray($))return{valid:!1,errors:["返回结果不是有效的 JSON 对象"],data:null};let Y=$.styleParams&&typeof $.styleParams==="object",Q=Array.isArray($.colorAnchors)&&$.colorAnchors.length>0;if(!Y&&!Q)return Z.push("缺少 styleParams（风格参数）或 colorAnchors（颜色对应点），至少需提供其一"),{valid:!1,errors:Z,data:null};let K=typeof $.name==="string"&&$.name.trim()?$.name.trim().slice(0,60):"AI 定制风格",G=typeof $.description==="string"?$.description.trim().slice(0,240):"",V=Y?$.styleParams:{},W=V.splitTone&&typeof V.splitTone==="object"?V.splitTone:{},J=V.curves&&typeof V.curves==="object"?V.curves:{},X={};if(V.hsl&&typeof V.hsl==="object")for(let k of H5){let O=V.hsl[k.key];if(O&&typeof O==="object")X[k.key]={h:p(O.h??O.hue??0,-60,60,0),s:p(O.s??O.saturation??0,-1,1,0),l:p(O.l??O.luminance??0,-0.6,0.6,0)}}let _={exposure:p(V.exposure,-2,2,0),contrast:p(V.contrast,-1,1,0),highlights:p(V.highlights,-1,1,0),shadows:p(V.shadows,-1,1,0),whites:p(V.whites,-1,1,0),blacks:p(V.blacks,-1,1,0),temperature:p(V.temperature,-1,1,0),tint:p(V.tint,-1,1,0),saturation:p(V.saturation,-1,1,0),vibrance:p(V.vibrance,-1,1,0),fade:p(V.fade,0,0.35,0),splitTone:{shadows:a0(W.shadows,-0.4,0.4)||[0,0,0],midtones:a0(W.midtones,-0.4,0.4)||[0,0,0],highlights:a0(W.highlights,-0.4,0.4)||[0,0,0]},curves:{master:E0(J.master,Z,"Master"),red:E0(J.red,Z,"Red"),green:E0(J.green,Z,"Green"),blue:E0(J.blue,Z,"Blue")},hsl:X},D=[];if(Q)if($.colorAnchors.length>256)Z.push("colorAnchors 数量过多（最多 256 组）");else for(let k=0;k<$.colorAnchors.length;k++){let O=$.colorAnchors[k];if(!O||typeof O!=="object"){Z.push(`colorAnchors[${k}] 格式无效`);continue}let q=O.input??O.in??O.from,M=O.output??O.out??O.to;if(!Array.isArray(q)||q.length!==3||!Array.isArray(M)||M.length!==3){Z.push(`colorAnchors[${k}] 缺少合法的 input/output RGB 三元组`);continue}if(!q.every(_0)||!M.every(_0)){Z.push(`colorAnchors[${k}] 包含非数字 RGB 值`);continue}let B=q.some((I)=>I>1.01)||M.some((I)=>I>1.01)?0.00392156862745098:1,R=q.map((I)=>P(I*B)),j=M.map((I)=>P(I*B));if(!D.some((I)=>Math.hypot(I.input[0]-R[0],I.input[1]-R[1],I.input[2]-R[2])<0.02))D.push({label:typeof O.label==="string"?O.label.slice(0,40):"",input:R,output:j})}if(Z.length>0)return{valid:!1,errors:Z,data:null};return{valid:!0,errors:[],data:{name:K,description:G,colorSpace:"srgb",styleParams:_,colorAnchors:D}}}function s0($){let Z=[];if(!$||typeof $!=="object"||Array.isArray($))return{valid:!1,errors:["推荐结果不是有效的 JSON 对象"],data:null};let Y=typeof $.photoType==="string"&&$.photoType.trim()?$.photoType.trim().slice(0,60):"照片",Q=typeof $.analysis==="string"?$.analysis.trim().slice(0,240):"";if(!Array.isArray($.recommendations)||$.recommendations.length===0)return{valid:!1,errors:["缺少 recommendations 风格推荐列表"],data:null};let K=[];for(let G=0;G<Math.min($.recommendations.length,6);G++){let V=$.recommendations[G];if(!V||typeof V!=="object"){Z.push(`第 ${G+1} 个推荐项无效`);continue}let W=x0({name:V.name||`推荐风格 ${G+1}`,description:V.description||"",styleParams:V.previewParams||V.styleParams||{},colorAnchors:Array.isArray(V.colorAnchors)?V.colorAnchors:[]});if(!W.valid){Z.push(`推荐项 "${V.name||G+1}" 参数不合法: ${W.errors[0]}`);continue}K.push({id:typeof V.id==="string"&&V.id.trim()?V.id.trim():`rec-${G+1}`,name:W.data.name,description:W.data.description,styleDirection:typeof V.styleDirection==="string"?V.styleDirection.trim().slice(0,300):W.data.description,tags:Array.isArray(V.tags)?V.tags.filter((J)=>typeof J==="string").slice(0,4):[],previewParams:W.data.styleParams})}if(K.length===0)return{valid:!1,errors:Z.length?Z:["没有合法的推荐风格"],data:null};return{valid:!0,errors:[],data:{photoType:Y,analysis:Q,recommendations:K}}}function B0($){let Z=$.length;if(Z<2)return(X)=>P(X);let Y=$.map((X)=>X[0]),Q=$.map((X)=>X[1]);if(Z===2&&Y[0]===0&&Q[0]===0&&Y[1]===1&&Q[1]===1)return(X)=>P(X);let K=[],G=[],V=[];for(let X=0;X<Z-1;X++){let _=Y[X+1]-Y[X],D=Q[X+1]-Q[X];K.push(_),G.push(D),V.push(_>0.000001?D/_:0)}let W=Array(Z).fill(0);W[0]=V[0],W[Z-1]=V[Z-2];for(let X=1;X<Z-1;X++)if(V[X-1]*V[X]<=0)W[X]=0;else W[X]=(V[X-1]+V[X])*0.5;for(let X=0;X<Z-1;X++)if(Math.abs(V[X])<0.0000001)W[X]=0,W[X+1]=0;else{let _=W[X]/V[X],D=W[X+1]/V[X],k=_*_+D*D;if(k>9){let O=3/Math.sqrt(k);W[X]=O*_*V[X],W[X+1]=O*D*V[X]}}let J=new Float32Array(257);for(let X=0;X<=256;X++){let _=X/256,D=0;while(D<Z-2&&_>Y[D+1])D++;let k=K[D];if(k<=0.0000001){J[X]=P(Q[D]);continue}let O=P((_-Y[D])/k),q=O*O,M=q*O,E=2*M-3*q+1,B=M-2*q+O,R=-2*M+3*q,j=M-q,S=E*Q[D]+B*k*W[D]+R*Q[D+1]+j*k*W[D+1];J[X]=P(S)}return function(_){let D=P(_)*256,k=Math.floor(D),O=D-k;if(k>=256)return J[256];return J[k]*(1-O)+J[k+1]*O}}function t0($){let Z=$||L8,Y=Math.pow(2,Z.exposure||0),Q=Z.contrast||0,K=Z.highlights||0,G=Z.shadows||0,V=Z.whites||0,W=Z.blacks||0,J=Z.temperature||0,X=Z.tint||0,_=Z.saturation||0,D=Z.vibrance||0,k=Z.fade||0,O=Z.splitTone?.shadows||[0,0,0],q=Z.splitTone?.midtones||[0,0,0],M=Z.splitTone?.highlights||[0,0,0],E=B0(Z.curves?.master||[[0,0],[1,1]]),B=B0(Z.curves?.red||[[0,0],[1,1]]),R=B0(Z.curves?.green||[[0,0],[1,1]]),j=B0(Z.curves?.blue||[[0,0],[1,1]]),S=[];if(Z.hsl)for(let I of H5){let w=Z.hsl[I.key];if(w&&(Math.abs(w.h)>0.0001||Math.abs(w.s)>0.0001||Math.abs(w.l)>0.0001))S.push({...I,h:w.h/360,s:w.s,l:w.l})}return function(w,z,F){let L=w*Y,N=z*Y,C=F*Y;if(Y>1)L=L>0.85?0.85+0.15*Math.tanh((L-0.85)/0.15):L,N=N>0.85?0.85+0.15*Math.tanh((N-0.85)/0.15):N,C=C>0.85?0.85+0.15*Math.tanh((C-0.85)/0.15):C;if(L=P(L),N=P(N),C=P(C),J!==0||X!==0)L=P(L*(1+J*0.28+X*0.12)),N=P(N*(1-X*0.18)),C=P(C*(1-J*0.28+X*0.12));if(G!==0||K!==0||W!==0||V!==0){let x=P0(L,N,C),f=(1-x)*(1-x)*x*6.75,m=x*x*(1-x)*6.75,c=Math.pow(1-x,3.5),Z0=Math.pow(x,3.5),l=G*0.22*f+K*0.22*m+W*0.18*c+V*0.18*Z0;L=P(L+l),N=P(N+l),C=P(C+l)}if(Q!==0){let x=Q*0.78,f=1/(2*Math.PI);L=P(L-x*Math.sin(2*Math.PI*L)*f),N=P(N-x*Math.sin(2*Math.PI*N)*f),C=P(C-x*Math.sin(2*Math.PI*C)*f)}L=B(E(L)),N=R(E(N)),C=j(E(C));let b=P0(L,N,C),H=Math.pow(1-b,1.6),T=Math.pow(b,1.6),h=4*b*(1-b);if(L=P(L+O[0]*H+q[0]*h+M[0]*T),N=P(N+O[1]*H+q[1]*h+M[1]*T),C=P(C+O[2]*H+q[2]*h+M[2]*T),S.length>0){let[x,f,m]=F5(L,N,C);if(f>0.015){let c=Math.min(1,f/0.08),Z0=0,l=0,g0=0;for(let W0 of S){let q0=Math.abs(x-W0.center);if(q0>0.5)q0=1-q0;if(q0<W0.width){let d0=1-q0/W0.width,p0=d0*d0*(3-2*d0)*c;Z0+=W0.h*p0,l+=W0.s*p0,g0+=W0.l*p0}}if(Z0!==0||l!==0||g0!==0)x=((x+Z0)%1+1)%1,f=P(f*(1+l)),m=P(m+g0*0.42*(1-Math.abs(2*m-1))),[L,N,C]=L5(x,f,m)}}if(D!==0||_!==0){let x=P0(L,N,C),f=Math.max(L,N,C),m=Math.min(L,N,C),c=f-m,Z0=D*(1-c),l=Math.max(0,1+_+Z0);L=P(x+(L-x)*l),N=P(x+(N-x)*l),C=P(x+(C-x)*l)}if(k>0)L=k+L*(1-k),N=k+N*(1-k),C=k+C*(1-k);return[P(L),P(N),P(C)]}}function I5($,Z){let Y=$.length,Q=$.map((K,G)=>[...K,Z[G][0],Z[G][1],Z[G][2]]);for(let K=0;K<Y;K++){let G=K,V=Math.abs(Q[K][K]);for(let J=K+1;J<Y;J++){let X=Math.abs(Q[J][K]);if(X>V)V=X,G=J}if(V<0.0000000001)continue;if(G!==K){let J=Q[K];Q[K]=Q[G],Q[G]=J}let W=Q[K][K];for(let J=K;J<Y+3;J++)Q[K][J]/=W;for(let J=0;J<Y;J++){if(J===K)continue;let X=Q[J][K];if(Math.abs(X)<0.000000000001)continue;for(let _=K;_<Y+3;_++)Q[J][_]-=X*Q[K][_]}}return Q.map((K)=>[K[Y],K[Y+1],K[Y+2]])}function N8($){if(!Array.isArray($)||$.length<2)return!0;return $.every(([Z,Y])=>Math.abs(Z-Y)<0.0001)}function I8($){if(!$)return!1;if([$.exposure,$.contrast,$.highlights,$.shadows,$.whites,$.blacks,$.temperature,$.tint,$.saturation,$.vibrance,$.fade].some((K)=>Math.abs(K||0)>0.0001))return!0;let Y=$.splitTone;if(Y){for(let K of[Y.shadows,Y.midtones,Y.highlights])if(Array.isArray(K)&&K.some((G)=>Math.abs(G||0)>0.0001))return!0}let Q=$.curves;if(Q){for(let K of[Q.master,Q.red,Q.green,Q.blue])if(!N8(K))return!0}if($.hsl){for(let K of Object.values($.hsl))if(K&&(Math.abs(K.h||0)>0.0001||Math.abs(K.s||0)>0.0001||Math.abs(K.l||0)>0.0001))return!0}return!1}function H8($,Z=0.28){return Z*Math.tanh($/Z)}function A8($,Z,Y){if(!$||$.length===0)return null;let Q=$.length;if(!I8(Y)){let E=$.map((F)=>{let L=Z(F.input[0],F.input[1],F.input[2]);return[F.output[0]-L[0],F.output[1]-L[1],F.output[2]-L[2]]}),B=Q+1,R=Array.from({length:B},()=>Array(B).fill(0)),j=Array.from({length:B},()=>[0,0,0]);for(let F=0;F<Q;F++){let L=$[F].input;for(let N=0;N<Q;N++){let C=$[N].input,b=(L[0]-C[0])**2+(L[1]-C[1])**2+(L[2]-C[2])**2;R[F][N]=Math.sqrt(b+0.0484)+(F===N?0.015:0)}R[F][Q]=1,R[Q][F]=1,j[F]=E[F]}R[Q][Q]=0.015;let S=I5(R,j),I=S.slice(0,Q),w=S[Q],z=$.map((F)=>F.input);return function(L,N,C){let b=w[0],H=w[1],T=w[2];for(let h=0;h<Q;h++){let x=z[h],f=(L-x[0])**2+(N-x[1])**2+(C-x[2])**2,m=Math.sqrt(f+0.0484),c=I[h];b+=c[0]*m,H+=c[1]*m,T+=c[2]*m}return[b,H,T]}}let G=0.24,V=1/(2*G*G),W=0.06,J=$.map((O)=>{let q=O.input,M=Z(q[0],q[1],q[2]),B=Math.max(q[0],q[1],q[2])-Math.min(q[0],q[1],q[2])<0.06,R=Math.hypot(M[0]-q[0],M[1]-q[1],M[2]-q[2]),S=Math.hypot(O.output[0]-q[0],O.output[1]-q[1],O.output[2]-q[2])<0.015&&R>0.04,I=[0,0,0];for(let w=0;w<3;w++){let z=M[w]-q[w],F=O.output[w]-M[w],L;if(B)L=F*z<0&&Math.abs(O.output[w]-q[w])<Math.abs(z)?0.12:0.35;else if(S)L=0.15;else L=0.65;I[w]=H8(F*L,0.28)}return I}),X=Array.from({length:Q},()=>Array(Q).fill(0)),_=J;for(let O=0;O<Q;O++){let q=$[O].input;for(let M=0;M<Q;M++){let E=$[M].input,B=(q[0]-E[0])**2+(q[1]-E[1])**2+(q[2]-E[2])**2;X[O][M]=Math.exp(-B*V)+(O===M?W:0)}}let D=I5(X,_),k=$.map((O)=>O.input);return function(q,M,E){let B=0,R=0,j=0;for(let S=0;S<Q;S++){let I=k[S],w=(q-I[0])**2+(M-I[1])**2+(E-I[2])**2,z=Math.exp(-w*V),F=D[S];B+=F[0]*z,R+=F[1]*z,j+=F[2]*z}return[B,R,j]}}function A5($,Z=33){let Y=Z===64?64:33,Q=t0($.styleParams),K=A8($.colorAnchors,Q,$.styleParams),G=Y*Y*Y,V=new Float32Array(G*3),W=1/(Y-1),J=0;for(let X=0;X<Y;X++){let _=X*W;for(let D=0;D<Y;D++){let k=D*W;for(let O=0;O<Y;O++){let q=O*W,[M,E,B]=Q(q,k,_);if(K){let[R,j,S]=K(q,k,_);M=P(M+R),E=P(E+j),B=P(B+S)}V[J++]=M,V[J++]=E,V[J++]=B}}}return{title:$.name||"AI Style LUT",description:$.description||"",size:Y,colorSpace:$.colorSpace||"srgb",domainMin:[0,0,0],domainMax:[1,1,1],data:V}}function z0($){let Z=($.title||"Photo Style LUT").replace(/["\r\n]/g," ").trim(),Y=["# Generated by Photo Style LUT Web App",`# Color Space: ${$.colorSpace||"srgb"}`,`TITLE "${Z}"`,`LUT_3D_SIZE ${$.size}`,"DOMAIN_MIN 0.000000 0.000000 0.000000","DOMAIN_MAX 1.000000 1.000000 1.000000",""],Q=$.data,K=$.size*$.size*$.size;for(let G=0;G<K;G++){let V=G*3;Y.push(`${Q[V].toFixed(6)} ${Q[V+1].toFixed(6)} ${Q[V+2].toFixed(6)}`)}return Y.join(`
+`)+`
+`}function e0($,Z="Imported LUT"){if(typeof $!=="string"||!$.trim())throw Error(".cube 文件内容为空");let Y=Z,Q=0,K="srgb",G=[0,0,0],V=[1,1,1],W=[],J=$.split(/\r?\n/);for(let _=0;_<J.length;_++){let D=J[_].trim();if(!D)continue;if(D.startsWith("#")){let q=D.match(/color\s*space\s*:\s*(display-p3|p3|srgb)/i);if(q)K=q[1].toLowerCase().includes("p3")?"display-p3":"srgb";continue}let k=D.replace(/#.*$/,"").trim();if(!k)continue;if(k.startsWith("TITLE")){let q=k.match(/^TITLE\s+"?([^"]+)"?/);if(q)Y=q[1].trim();continue}if(k.startsWith("LUT_3D_SIZE")){let q=k.split(/\s+/);if(Q=parseInt(q[1],10),!Number.isInteger(Q)||Q<2||Q>128)throw Error(`不支持的 LUT_3D_SIZE: ${q[1]}`);continue}if(k.startsWith("LUT_1D_SIZE"))throw Error("暂仅支持 3D LUT (.cube)，不支持 1D LUT");if(k.startsWith("DOMAIN_MIN")){let q=k.split(/\s+/).slice(1).map(Number);if(q.length===3&&q.every(Number.isFinite))G=q;continue}if(k.startsWith("DOMAIN_MAX")){let q=k.split(/\s+/).slice(1).map(Number);if(q.length===3&&q.every(Number.isFinite))V=q;continue}let O=k.split(/\s+/).map(Number);if(O.length>=3&&O.slice(0,3).every(Number.isFinite))W.push(P(O[0]),P(O[1]),P(O[2]))}if(!Q)throw Error(".cube 文件缺少 LUT_3D_SIZE 定义");let X=Q*Q*Q*3;if(W.length!==X)throw Error(`.cube 数据点数量不匹配：期望 ${Q}^3 (${Q**3} 行)，实际 ${Math.floor(W.length/3)} 行`);return{title:Y,description:"导入的 .cube 3D LUT",size:Q,colorSpace:K,domainMin:G,domainMax:V,data:new Float32Array(W)}}var j5=new Float32Array(1),j8=new Uint32Array(j5.buffer);function w0($){j5[0]=$;let Z=j8[0],Y=Z>>>16&32768,Q=(Z>>>23&255)-127+15,K=Z>>>13&1023;if(Q<=0){if(Q<-10)return Y;return K=(Z&8388607|8388608)>>>1-Q+13,Y|K}if(Q>=31)return Y|31744;return Y|Q<<10|K}function R5($,Z){let Y=Z*Z*Z,Q=new Uint16Array(Y*4),K=w0(1);for(let G=0;G<Y;G++){let V=G*3,W=G*4;Q[W]=w0($[V]),Q[W+1]=w0($[V+1]),Q[W+2]=w0($[V+2]),Q[W+3]=K}return Q}function C5($,Z){let Y=Z*Z*Z,Q=new Uint8Array(Y*4);for(let K=0;K<Y;K++){let G=K*3,V=K*4;Q[V]=Math.round(P($[G])*255),Q[V+1]=Math.round(P($[G+1])*255),Q[V+2]=Math.round(P($[G+2])*255),Q[V+3]=255}return Q}var R8=[{label:"纯黑",rgb:[0,0,0]},{label:"深暗部",rgb:[0.12,0.12,0.12]},{label:"阴影灰",rgb:[0.28,0.28,0.28]},{label:"中灰",rgb:[0.5,0.5,0.5]},{label:"亮灰",rgb:[0.74,0.74,0.74]},{label:"高光",rgb:[0.92,0.92,0.92]},{label:"纯白",rgb:[1,1,1]},{label:"暖肤色亮",rgb:[0.82,0.65,0.54]},{label:"暖肤色暗",rgb:[0.55,0.38,0.3]},{label:"天空蓝",rgb:[0.35,0.58,0.85]},{label:"深海青蓝",rgb:[0.12,0.32,0.48]},{label:"植物绿",rgb:[0.28,0.52,0.26]},{label:"暖黄叶",rgb:[0.82,0.72,0.28]},{label:"砖红/夕阳红",rgb:[0.76,0.26,0.22]},{label:"橙色灯光",rgb:[0.9,0.54,0.24]},{label:"品红/霓虹紫",rgb:[0.68,0.28,0.62]}],Y0=Object.freeze([{id:"subtle",label:"自然克制",shortDesc:"轻度氛围润色，保留更多原图本色",promptHint:"风格浓淡要求：【自然克制】——保持清晰可辨的影调与氛围变化，同时更贴近原图真实质感，适合日常耐看修图。"},{id:"standard",label:"鲜明标准",shortDesc:"一眼可辨的专业胶片/电影感（推荐）",promptHint:"风格浓淡要求：【鲜明标准】——在 100% 强度下呈现专业商业 LUT / 富士胶片模拟级别的鲜明风格辨识度（一眼就能看出与原图的影调、冷暖与色彩气质差异），用户可在编辑页用滑杆自由往回调淡。"},{id:"bold",label:"浓郁电影",shortDesc:"强烈冷暖分离与高辨识度风格化",promptHint:"风格浓淡要求：【浓郁电影】——大胆拉开明暗对比、分通道曲线、阴影/高光分离色调与重点色 HSL 偏移，做出强烈而高级的电影感/复古胶片风格，同时避免死黑死白或肤色发脏。"}]);function P5($){return(Y0.find((Y)=>Y.id===$)||Y0[1]).promptHint}var T5=`你是一名专业的摄影与电影调色师（Colorist）。你的任务是分析用户提供的照片，判断照片题材与光影条件，并给出 4 个**视觉差异显著、风格鲜明、审美高级**、可直接套用于这张照片的调色风格推荐。
+
+核心调色原则：
+1. 绝不重画照片，仅输出用于生成颜色预览的参数（sRGB 色彩空间）。
+2. **风格必须一眼可辨**：编辑页配有 0%~150% 强度滑杆（用户觉得偏浓随时可拉低，但太淡的方案毫无调色感）。请给出像真实电影 LUT / 富士胶片模拟（Classic Chrome、Classic Neg、Kodak Portra、CineStill、日系空气感等）那样**有明确影调结构、冷暖分离和分色性格**的参数，**不要**只给 ±0.02~±0.08 这种几乎看不出变化的微调数值。
+3. **4 个推荐必须明显拉开风格区分**（例如：暖调胶片、清透冷调/日系、高反差电影青橙、低饱和复古纪实等，结合照片实际内容灵活定制），让用户在缩略图里一眼看出区别。
+4. 追求鲜明但高级：善用 S 曲线、RGB 分通道交叉偏色、阴影/高光分离色调与 HSL 分色，同时保护好肤色自然通透，避免死黑、死白或色阶断层。
+5. 必须严格返回单个合法 JSON 对象，不要输出任何额外说明或 Markdown 以外的文字。
+
+返回 JSON 结构示例（以下为鲜明风格的参考量级，请按当前照片灵活创作，不要机械照抄）：
+{
+  "photoType": "照片类型（简短中文，如：逆光人像 / 城市夜景 / 阴天风景 / 咖啡馆静物）",
+  "analysis": "一句话分析当前照片的光影与色彩特点",
+  "recommendations": [
+    {
+      "id": "style-1",
+      "name": "风格名称（4~10字，如：柯达暖金胶片）",
+      "description": "一句话描述该风格的观感",
+      "styleDirection": "用于下一步生成完整 LUT 的详细调色方向描述（说明影调、冷暖分离、核心色彩走向）",
+      "tags": ["胶片", "暖金"],
+      "previewParams": {
+        "exposure": 0.05,
+        "contrast": 0.28,
+        "highlights": -0.35,
+        "shadows": 0.24,
+        "whites": 0.08,
+        "blacks": -0.10,
+        "temperature": 0.26,
+        "tint": 0.04,
+        "saturation": -0.06,
+        "vibrance": 0.24,
+        "fade": 0.06,
+        "splitTone": {
+          "shadows": [-0.07, 0.02, 0.08],
+          "midtones": [0.02, 0.01, -0.02],
+          "highlights": [0.09, 0.04, -0.06]
+        },
+        "curves": {
+          "master": [[0, 0.04], [0.25, 0.21], [0.5, 0.52], [0.75, 0.80], [1, 0.96]],
+          "red": [[0, 0.0], [0.25, 0.24], [0.5, 0.53], [0.75, 0.79], [1, 1.0]],
+          "green": [[0, 0.01], [0.5, 0.505], [1, 0.98]],
+          "blue": [[0, 0.05], [0.25, 0.27], [0.5, 0.47], [0.75, 0.70], [1, 0.90]]
+        },
+        "hsl": {
+          "reds": { "h": 6, "s": 0.14, "l": -0.05 },
+          "oranges": { "h": 4, "s": -0.06, "l": 0.08 },
+          "yellows": { "h": -18, "s": -0.22, "l": 0.04 },
+          "greens": { "h": 24, "s": -0.38, "l": -0.14 },
+          "cyans": { "h": -12, "s": 0.16, "l": -0.04 },
+          "blues": { "h": -18, "s": -0.16, "l": -0.12 }
+        }
+      }
+    }
+  ]
+}
+
+参数合法范围与常用鲜明区间：
+- exposure: 合法 [-1.5, 1.5]（常用 -0.35 ~ +0.35）
+- contrast, highlights, shadows, whites, blacks: 合法 [-0.9, 0.9]（常用 ±0.15 ~ ±0.55）
+- temperature, tint: 合法 [-0.8, 0.8]（常用 temperature ±0.15 ~ ±0.45，tint ±0.04 ~ ±0.20）
+- saturation, vibrance: 合法 [-0.8, 0.8]（常用 ±0.10 ~ ±0.45）
+- fade: 合法 [0.0, 0.25]（胶片褪色常用 0.04 ~ 0.12）
+- splitTone 各通道: 合法 [-0.35, 0.35]（常用阴影/高光偏移 ±0.05 ~ ±0.16，才能形成清晰的冷暖氛围）
+- curves 控制点: 2~7 个 [x, y]，x 严格递增且在 [0, 1] 内，y 在 [0, 1] 内（善用分通道 R/G/B 曲线拉开胶片偏色，中段偏移常用 ±0.03 ~ ±0.08）
+- hsl: h 在 [-55, 55]（色相角度，常用 ±10 ~ ±35），s 在 [-0.9, 0.9]（常用 ±0.15 ~ ±0.55），l 在 [-0.5, 0.5]（常用 ±0.08 ~ ±0.25）`,E5=`你是一名电影与摄影领域的专业调色师（Colorist）。你的任务是根据用户的原图、可选参考图和/或文字风格要求，在 sRGB 色彩空间下给出精确、鲜明、平滑的**颜色对应关系**，供程序拟合生成 33³/64³ 的 3D LUT（.cube）。
+
+核心原则：
+1. 绝对不要输出 .cube 原始表格，也不要重画图片。
+2. **100% 强度的 LUT 必须有鲜明、一眼可辨的风格气质**：编辑页配有 0%~150% 的强度滑杆，用户随时可以把浓郁的 LUT 往回调淡，但过于清淡的 LUT 会让用户感觉“几乎没变化”。请参考专业胶片模拟与电影调色 LUT 的真实力度给出完整风格表达，切忌输出接近原图的微弱数值。
+3. 两部分数据分工明确、必须同向协调：
+   - **styleParams（主引擎）**：主导全局曝光、影调反差（S 曲线）、白平衡、分通道 RGB 曲线、高光/中间调/阴影分离色调、HSL 分色与胶片褪色。请充分利用这套参数做出扎实的风格骨架。
+   - **colorAnchors（局部特色色精雕）**：针对**关键彩色锚点**（如肤色、天空蓝、深海青、植物绿、暖黄叶、砖红、橙色灯光、品红紫等，精选 6~10 组）给出与 styleParams 方向一致的目标输出 RGB（0.0~1.0），用于精准还原参考图或目标风格的标志性发色；**不要**给出几乎没变化的中性灰锚点（如 [0.5,0.5,0.5]->[0.51,0.50,0.49]），以免与 styleParams 互相削弱。
+4. 若用户提供了【风格参考图】，请重点拆解参考图的黑位抬升（fade）、高光压缩与色调、阴影色偏、主色调色相偏移（尤其是天空蓝青、绿植偏黄/偏青、肤色冷暖与饱和度）以及整体对比度，使原图套用 LUT 后明显贴近参考图的氛围与影调。
+5. 颜色映射保持平滑自然、相邻色不反转、不破坏肤色层次。
+6. 必须严格返回单个合法 JSON 对象，不要包含额外解释文字。
+
+可选关键参考输入颜色（优先从中挑选与画面/参考图最相关的 6~10 组彩色给出有辨识度的映射）：
+${R8.map(($)=>`- ${$.label}: [${$.rgb.join(", ")}]`).join(`
+`)}
+
+参数合法范围与常用鲜明区间：
+- exposure: 合法 [-1.5, 1.5]（常用 -0.35 ~ +0.35）
+- contrast, highlights, shadows, whites, blacks: 合法 [-0.9, 0.9]（常用 ±0.15 ~ ±0.55）
+- temperature, tint: 合法 [-0.8, 0.8]（常用 temperature ±0.15 ~ ±0.45，tint ±0.04 ~ ±0.20）
+- saturation, vibrance: 合法 [-0.8, 0.8]（常用 ±0.10 ~ ±0.45）
+- fade: 合法 [0.0, 0.25]（常用 0.03 ~ 0.12）
+- splitTone 各通道: 合法 [-0.35, 0.35]（常用 ±0.05 ~ ±0.16）
+- curves 控制点: 2~7 个 [x, y]，x 严格递增且在 [0, 1] 内，y 在 [0, 1] 内
+- hsl: h 在 [-55, 55]（色相角度，常用 ±10 ~ ±35），s 在 [-0.9, 0.9]（常用 ±0.15 ~ ±0.55），l 在 [-0.5, 0.5]（常用 ±0.08 ~ ±0.25）
+
+返回 JSON 结构示例（以下为鲜明电影胶片量级示例，请根据实际图片与风格要求自由创作）：
+{
+  "name": "风格名称（简短中文）",
+  "description": "一句话概括本 LUT 的色彩与影调特点",
+  "styleParams": {
+    "exposure": 0.04,
+    "contrast": 0.32,
+    "highlights": -0.35,
+    "shadows": 0.22,
+    "whites": 0.10,
+    "blacks": -0.12,
+    "temperature": 0.24,
+    "tint": 0.03,
+    "saturation": -0.06,
+    "vibrance": 0.24,
+    "fade": 0.055,
+    "splitTone": {
+      "shadows": [-0.08, 0.025, 0.095],
+      "midtones": [0.02, 0.008, -0.02],
+      "highlights": [0.095, 0.045, -0.065]
+    },
+    "curves": {
+      "master": [[0, 0.035], [0.25, 0.205], [0.5, 0.515], [0.75, 0.805], [1, 0.965]],
+      "red": [[0, 0.0], [0.25, 0.24], [0.5, 0.53], [0.75, 0.80], [1, 1.0]],
+      "green": [[0, 0.01], [0.5, 0.505], [1, 0.98]],
+      "blue": [[0, 0.055], [0.25, 0.275], [0.5, 0.465], [0.75, 0.695], [1, 0.89]]
+    },
+    "hsl": {
+      "reds": { "h": 6, "s": 0.16, "l": -0.06 },
+      "oranges": { "h": 3, "s": -0.05, "l": 0.08 },
+      "yellows": { "h": -20, "s": -0.24, "l": 0.04 },
+      "greens": { "h": 28, "s": -0.42, "l": -0.16 },
+      "cyans": { "h": -14, "s": 0.18, "l": -0.05 },
+      "blues": { "h": -20, "s": -0.15, "l": -0.14 },
+      "purples": { "h": -8, "s": -0.18, "l": -0.06 },
+      "magentas": { "h": 6, "s": -0.12, "l": -0.04 }
+    }
+  },
+  "colorAnchors": [
+    { "label": "暖肤色亮", "input": [0.82, 0.65, 0.54], "output": [0.87, 0.69, 0.55] },
+    { "label": "天空蓝", "input": [0.35, 0.58, 0.85], "output": [0.24, 0.60, 0.78] },
+    { "label": "植物绿", "input": [0.28, 0.52, 0.26], "output": [0.29, 0.42, 0.28] },
+    { "label": "橙色灯光", "input": [0.90, 0.54, 0.24], "output": [0.96, 0.58, 0.20] }
+  ]
+}`;function B5({avoidNames:$=[],styleIntensity:Z="standard"}={}){let Y=["请分析这张照片的拍摄题材、光影与当前色彩，推荐 4 个风格鲜明、彼此差异明显且适合这张照片的调色方案（返回规定 JSON 格式）。",P5(Z)];if($.length>0)Y.push(`请提供与之前不同的新方向，避免重复以下风格：${$.join("、")}。`);return Y.join(`
+
+`)}function w5({textPrompt:$="",refCount:Z=0,selectedRecommendation:Y=null,styleIntensity:Q="standard"}={}){let K=["第 1 张图是待调色的【原图】（缩小预览版）。"];if(Z>0)K.push(`随后的 ${Z} 张图是用户提供的【风格参考图】。请深度拆解参考图的影调反差、黑位褪色、白平衡倾向、高光/阴影冷暖分离、以及天空/绿植/肤色等重点色相映射，生成鲜明贴合参考图氛围的颜色对应关系。`);if(Y){let G=`用户已选中推荐风格「${Y.name}」：${Y.styleDirection||Y.description}。`;if(Y.previewParams)G+=`
+用户在推荐页看到的预览图是基于以下 previewParams 渲染的：
+${JSON.stringify(Y.previewParams)}
+请以此为风格基线，保持甚至适度增强其视觉表现力（最终 LUT 效果不可弱于预览图），并补充更细腻的分通道曲线、HSL 与关键彩色 colorAnchors。`;else G+="请在此方向上给出更精细、风格更鲜明完整的 styleParams 和 colorAnchors，以生成高质量 3D LUT。";K.push(G)}if($&&$.trim())K.push(`用户的文字风格要求：${$.trim()}`);return K.push(P5(Q)),K.push("请严格返回规定的单个 JSON 对象，不要包含额外文字。"),K.join(`
+
+`)}class n extends Error{constructor($,{isCorsOrNetwork:Z=!1,status:Y=0,rawBody:Q=""}={}){super($);this.name="AiRequestError",this.isCorsOrNetwork=Z,this.status=Y,this.rawBody=Q}}function C8($){if(!$||!$.trim())return{};let Z;try{Z=JSON.parse($)}catch{throw new n("自定义请求头不是合法的 JSON 格式，请检查设置中的额外请求头。")}if(!Z||typeof Z!=="object"||Array.isArray(Z))throw new n('自定义请求头必须是 JSON 键值对对象，例如 {"X-Custom": "value"}。');let Y={};for(let[Q,K]of Object.entries(Z))Y[String(Q)]=String(K);return Y}function P8($,Z,Y){let Q=$.trim(),K=(Y.apiKey||"").trim();if(!K||Y.authMode==="none")return{url:Q,headers:Z};switch(Y.authMode){case"bearer":Z.Authorization=`Bearer ${K}`;break;case"x-api-key":Z["x-api-key"]=K;break;case"x-goog-api-key":Z["x-goog-api-key"]=K;break;case"query-key":{let G=Q.includes("?")?"&":"?";Q=`${Q}${G}key=${encodeURIComponent(K)}`;break}case"custom-header":{let G=(Y.customAuthHeaderName||"Authorization").trim();if(G)Z[G]=K;break}default:Z.Authorization=`Bearer ${K}`;break}return{url:Q,headers:Z}}function T8($,Z){if(!Z||!$)return;let Y=Z.split(".").filter(Boolean),Q=$;for(let K of Y){if(Q==null)return;Q=Q[K]}return Q}function $5($,Z){if(typeof $==="string"){if($==="{{imagesDataUrls}}")return Z.images.map((Y)=>Y.dataUrl);if($==="{{imagesBase64}}")return Z.images.map((Y)=>Y.base64);return $.replaceAll("{{model}}",Z.model).replaceAll("{{systemPrompt}}",Z.systemPrompt).replaceAll("{{userPrompt}}",Z.userPrompt)}if(Array.isArray($))return $.map((Y)=>$5(Y,Z));if($&&typeof $==="object"){let Y={};for(let[Q,K]of Object.entries($))Y[Q]=$5(K,Z);return Y}return $}function E8($,{systemPrompt:Z,userPrompt:Y,images:Q=[]}){let K=$.protocol||"openai-compatible",G=($.model||"").trim(),V=($.endpoint||"").trim();if(!V)throw new n("尚未配置 AI 接口地址，请先前往设置填写。");if(G&&V.includes("{model}"))V=V.replaceAll("{model}",encodeURIComponent(G));let J={"Content-Type":"application/json",...C8($.extraHeadersJson)},X;if(K==="openai-compatible"){let D=[{type:"text",text:Y}];for(let k of Q)D.push({type:"image_url",image_url:{url:k.dataUrl}});if(X={model:G,temperature:0.4,messages:[{role:"system",content:Z},{role:"user",content:D}]},$.useJsonResponseFormat)X.response_format={type:"json_object"}}else if(K==="anthropic"){if(!J["anthropic-version"])J["anthropic-version"]="2023-06-01";let D=[];for(let k of Q)D.push({type:"image",source:{type:"base64",media_type:k.mimeType||"image/jpeg",data:k.base64}});D.push({type:"text",text:Y}),X={model:G,max_tokens:2048,temperature:0.4,system:Z,messages:[{role:"user",content:D}]}}else if(K==="gemini"){let D=[{text:Y}];for(let k of Q)D.push({inline_data:{mime_type:k.mimeType||"image/jpeg",data:k.base64}});X={system_instruction:{parts:[{text:Z}]},contents:[{role:"user",parts:D}],generationConfig:{temperature:0.4,...$.useJsonResponseFormat?{responseMimeType:"application/json"}:{}}}}else if(K==="custom"){let D;try{D=JSON.parse($.customBodyTemplate||"{}")}catch{throw new n("自定义请求模板不是合法 JSON，请检查设置。")}X=$5(D,{model:G,systemPrompt:Z,userPrompt:Y,images:Q})}else throw new n(`未知的接口协议格式：${K}`);let _=P8(V,J,$);return{url:_.url,headers:_.headers,body:JSON.stringify(X)}}function B8($,Z,Y=""){if(typeof Z==="string")return Z;if($==="openai-compatible"){let K=Z?.choices?.[0]?.message?.content;if(typeof K==="string")return K;if(Array.isArray(K))return K.map((G)=>G.text||"").join(`
+`)}else if($==="anthropic"){if(Array.isArray(Z?.content))return Z.content.filter((K)=>K.type==="text").map((K)=>K.text).join(`
+`)}else if($==="gemini"){let K=Z?.candidates?.[0]?.content?.parts;if(Array.isArray(K))return K.map((G)=>G.text||"").join(`
+`)}else if($==="custom"){let K=T8(Z,Y);if(typeof K==="string")return K;if(K&&typeof K==="object")return JSON.stringify(K)}let Q=Z?.output_text??Z?.choices?.[0]?.message?.content??Z?.content?.[0]?.text??Z?.candidates?.[0]?.content?.parts?.[0]?.text;if(typeof Q==="string")return Q;throw new n("无法从接口返回体中提取文本内容，请检查接口格式配置或自定义返回路径。",{rawBody:JSON.stringify(Z).slice(0,800)})}async function S0($,Z,{signal:Y}={}){let Q=E8($,Z),K=Math.max(10,Math.min(180,$.timeoutSeconds||60))*1000,G=new AbortController,V=setTimeout(()=>G.abort(),K);if(Y)Y.addEventListener("abort",()=>G.abort(),{once:!0});let W;try{W=await fetch(Q.url,{method:"POST",headers:Q.headers,body:Q.body,mode:"cors",signal:G.signal})}catch(_){if(clearTimeout(V),_&&_.name==="AbortError")throw new n(`请求超时（>${Math.round(K/1000)} 秒）或已取消，请重试。`);throw new n("浏览器直连请求失败：可能是网络不可达、接口地址填写错误，或该 AI 接口禁止浏览器直接跨域调用（CORS）。按设计文档，本工具不自建后端转发，请在最终确定接口后再确认跨域处理方案。",{isCorsOrNetwork:!0})}finally{clearTimeout(V)}let J=await W.text();if(!W.ok){let _=J.slice(0,300);try{let D=JSON.parse(J);_=D?.error?.message||D?.message||D?.error||_}catch{}throw new n(`接口返回错误 HTTP ${W.status}：${_}`,{status:W.status,rawBody:J.slice(0,800)})}let X;try{X=JSON.parse(J)}catch{throw new n("接口返回的不是合法 JSON 响应。",{status:W.status,rawBody:J.slice(0,800)})}return B8($.protocol||"openai-compatible",X,$.customResponsePath)}var K0=[{id:"sim-kodak-warm",name:"暖调日落胶片",description:"高光暖金透亮，阴影带青绿胶片质感，肤色温暖自然。",styleDirection:"模拟 Kodak Portra / Gold 暖调胶片，高光暖金，阴影青绿与柔和胶片褪色。",tags:["胶片","暖调"],previewParams:{exposure:0.08,contrast:0.28,highlights:-0.32,shadows:0.24,whites:0.08,blacks:-0.08,temperature:0.3,tint:0.04,saturation:-0.05,vibrance:0.24,fade:0.06,splitTone:{shadows:[-0.07,0.025,0.075],midtones:[0.025,0.01,-0.02],highlights:[0.095,0.045,-0.07]},curves:{master:[[0,0.04],[0.25,0.22],[0.5,0.525],[0.75,0.79],[1,0.96]],red:[[0,0],[0.5,0.535],[1,1]],green:[[0,0.01],[0.5,0.51],[1,0.985]],blue:[[0,0.05],[0.5,0.46],[1,0.89]]},hsl:{oranges:{h:4,s:-0.06,l:0.08},yellows:{h:-16,s:-0.18,l:0.04},greens:{h:24,s:-0.36,l:-0.12},blues:{h:-18,s:-0.16,l:-0.1}}},colorAnchors:[{label:"暖肤色亮",input:[0.82,0.65,0.54],output:[0.87,0.7,0.54]},{label:"天空蓝",input:[0.35,0.58,0.85],output:[0.28,0.6,0.78]},{label:"植物绿",input:[0.28,0.52,0.26],output:[0.31,0.44,0.26]}]},{id:"sim-japanese-fresh",name:"清透日系青蓝",description:"明亮空气感、柔和低反差阴影，天空与高光呈现清爽青蓝色调。",styleDirection:"清透日系空气感，轻盈提亮，蓝青色通透，皮肤白皙柔和。",tags:["日系","清透"],previewParams:{exposure:0.24,contrast:-0.22,highlights:-0.24,shadows:0.38,whites:0.14,blacks:0.08,temperature:-0.24,tint:-0.04,saturation:-0.12,vibrance:0.22,fade:0.075,splitTone:{shadows:[-0.065,0.02,0.095],midtones:[-0.02,0.012,0.035],highlights:[0.015,0.025,0.04]},curves:{master:[[0,0.06],[0.25,0.29],[0.5,0.56],[0.75,0.81],[1,0.98]],red:[[0,0],[0.5,0.485],[1,0.98]],green:[[0,0.02],[0.5,0.52],[1,1]],blue:[[0,0.06],[0.5,0.545],[1,1]]},hsl:{oranges:{h:6,s:-0.18,l:0.14},greens:{h:26,s:-0.22,l:0.08},cyans:{h:-10,s:0.24,l:0.08},blues:{h:-18,s:0.18,l:0.1}}},colorAnchors:[{label:"天空蓝",input:[0.35,0.58,0.85],output:[0.34,0.72,0.93]},{label:"暖肤色亮",input:[0.82,0.65,0.54],output:[0.89,0.75,0.66]},{label:"植物绿",input:[0.28,0.52,0.26],output:[0.28,0.56,0.4]}]},{id:"sim-cinema-teal-orange",name:"电影感青橙对比",description:"浓郁明暗反差，暗部沉稳冷青，肤色与灯光呈现浓郁琥珀暖色。",styleDirection:"现代电影 Teal & Orange 调色，强化明暗层次与鲜明冷暖分离。",tags:["电影感","冷暖"],previewParams:{exposure:-0.05,contrast:0.44,highlights:-0.22,shadows:-0.08,whites:0.14,blacks:-0.16,temperature:0.08,tint:-0.04,saturation:0.06,vibrance:0.28,fade:0.035,splitTone:{shadows:[-0.11,0.03,0.1],midtones:[0.02,0,-0.02],highlights:[0.11,0.045,-0.085]},curves:{master:[[0,0.02],[0.25,0.19],[0.5,0.5],[0.75,0.81],[1,0.985]],red:[[0,0],[0.5,0.525],[1,1]],green:[[0,0],[0.5,0.5],[1,0.985]],blue:[[0,0.06],[0.5,0.465],[1,0.9]]},hsl:{reds:{h:10,s:0.18,l:-0.04},oranges:{h:-6,s:0.22,l:0.04},yellows:{h:-24,s:-0.24,l:-0.04},greens:{h:36,s:-0.45,l:-0.16},blues:{h:-22,s:0.16,l:-0.16}}},colorAnchors:[{label:"橙色灯光",input:[0.9,0.54,0.24],output:[0.98,0.56,0.16]},{label:"深海青蓝",input:[0.12,0.32,0.48],output:[0.05,0.36,0.46]},{label:"植物绿",input:[0.28,0.52,0.26],output:[0.18,0.38,0.34]}]},{id:"sim-moody-classic-chrome",name:"纪实低饱和复古",description:"压低杂色饱和度，加深阴影质感，保留红橙重点色与经典胶片人文感。",styleDirection:"经典纪实低饱和风格（类似富士 Classic Chrome），暗部厚重，色彩克制耐看。",tags:["纪实","复古"],previewParams:{exposure:-0.08,contrast:0.36,highlights:-0.36,shadows:0.08,whites:0.04,blacks:-0.14,temperature:0.1,tint:0.02,saturation:-0.34,vibrance:0.1,fade:0.055,splitTone:{shadows:[-0.04,0.015,0.045],midtones:[0.02,0.01,-0.01],highlights:[0.055,0.035,-0.025]},curves:{master:[[0,0.035],[0.25,0.2],[0.5,0.49],[0.75,0.76],[1,0.94]],red:[[0,0],[0.5,0.515],[1,0.97]],green:[[0,0],[0.5,0.5],[1,0.97]],blue:[[0,0.03],[0.5,0.48],[1,0.92]]},hsl:{reds:{h:8,s:0.24,l:-0.08},greens:{h:24,s:-0.52,l:-0.18},blues:{h:-18,s:-0.38,l:-0.16}}},colorAnchors:[{label:"砖红/夕阳红",input:[0.76,0.26,0.22],output:[0.72,0.25,0.2]},{label:"植物绿",input:[0.28,0.52,0.26],output:[0.26,0.36,0.27]},{label:"天空蓝",input:[0.35,0.58,0.85],output:[0.36,0.5,0.64]}]}];function x5($,Z){if(Math.abs(Z-1)<0.001)return $;let Y=(G)=>G.map((V)=>V*Z),Q=(G)=>G.map(([V,W])=>[V,Math.max(0,Math.min(1,V+(W-V)*Z))]),K={};for(let[G,V]of Object.entries($.hsl||{}))K[G]={h:V.h*Z,s:V.s*Z,l:V.l*Z};return{...$,exposure:$.exposure*Z,contrast:$.contrast*Z,highlights:$.highlights*Z,shadows:$.shadows*Z,whites:$.whites*Z,blacks:$.blacks*Z,temperature:$.temperature*Z,tint:$.tint*Z,saturation:$.saturation*Z,vibrance:$.vibrance*Z,fade:$.fade*Z,splitTone:{shadows:Y($.splitTone.shadows),midtones:Y($.splitTone.midtones),highlights:Y($.splitTone.highlights)},curves:{master:Q($.curves.master),red:Q($.curves.red),green:Q($.curves.green),blue:Q($.curves.blue)},hsl:K}}function S5($){if($==="subtle")return 0.72;if($==="bold")return 1.25;return 1}function v5($){return new Promise((Z)=>setTimeout(Z,$))}async function h5({styleIntensity:$="standard"}={}){await v5(450);let Z=S5($);return{photoType:"本地模拟分析（非真实 AI）",analysis:"当前处于「本地模拟调试模式」，以下为内置演示风格参数，用于在未接入 AI 接口时验证预览与 LUT 管线。",recommendations:K0.map(({colorAnchors:Y,previewParams:Q,...K})=>({...K,previewParams:x5(Q,Z)}))}}async function y5({textPrompt:$="",selectedRecommendation:Z=null,styleIntensity:Y="standard"}={}){await v5(500);let Q=S5(Y),K=K0[0];if(Z)K=K0.find((G)=>G.id===Z.id)||K0[0];else if($){let G=$.toLowerCase();if(G.includes("日系")||G.includes("清透")||G.includes("蓝")||G.includes("鲜"))K=K0[1];else if(G.includes("电影")||G.includes("青橙")||G.includes("夜"))K=K0[2];else if(G.includes("复古")||G.includes("纪实")||G.includes("黑")||G.includes("低调"))K=K0[3]}return{name:`${K.name}（本地模拟）`,description:$?`本地模拟模式响应提示词「${$.slice(0,30)}」，非真实 AI 生成。`:K.description,styleParams:x5(K.previewParams,Q),colorAnchors:K.colorAnchors}}class G0 extends Error{constructor($,{errors:Z=[],rawText:Y=""}={}){super($);this.name="AiValidationError",this.errors=Z,this.rawText=Y}}function f5($){if(typeof $!=="string"||!$.trim())throw new G0("AI 返回内容为空",{errors:["返回文本为空"],rawText:String($||"")});let Z=$.trim();try{return JSON.parse(Z)}catch{}let Y=Z.match(/```(?:json)?\s*([\s\S]*?)```/i);if(Y&&Y[1])try{return JSON.parse(Y[1].trim())}catch{}let Q=Z.indexOf("{");if(Q!==-1){let K=0,G=!1,V=!1;for(let W=Q;W<Z.length;W++){let J=Z[W];if(V){V=!1;continue}if(J==="\\"&&G){V=!0;continue}if(J==='"'){G=!G;continue}if(!G){if(J==="{")K++;else if(J==="}"){if(K--,K===0){let X=Z.slice(Q,W+1);try{return JSON.parse(X)}catch{break}}}}}}throw new G0("AI 返回的内容不是合法的 JSON 格式，请点击重试。",{errors:["无法从返回文本中解析 JSON 对象"],rawText:Z.slice(0,1200)})}async function u5($,{sourceImagePayload:Z,avoidNames:Y=[],styleIntensity:Q="standard",signal:K}){if($.localDemoMode){let J=await h5({styleIntensity:Q}),X=s0(J);if(!X.valid)throw new G0("模拟推荐校验失败",{errors:X.errors});return X.data}let G=await S0($,{systemPrompt:T5,userPrompt:B5({avoidNames:Y,styleIntensity:Q}),images:[Z]},{signal:K}),V=f5(G),W=s0(V);if(!W.valid)throw new G0(`AI 返回的推荐数据格式不合法：${W.errors.join("；")}`,{errors:W.errors,rawText:G.slice(0,1200)});return W.data}async function b5($,{sourceImagePayload:Z,referenceImagePayloads:Y=[],textPrompt:Q="",selectedRecommendation:K=null,styleIntensity:G="standard",signal:V}){if($.localDemoMode){let D=await y5({textPrompt:Q,selectedRecommendation:K,styleIntensity:G}),k=x0(D);if(!k.valid)throw new G0("模拟颜色关系校验失败",{errors:k.errors});return k.data}let W=[Z,...Y],J=await S0($,{systemPrompt:E5,userPrompt:w5({textPrompt:Q,refCount:Y.length,selectedRecommendation:K,styleIntensity:G}),images:W},{signal:V}),X=f5(J),_=x0(X);if(!_.valid)throw new G0(`AI 返回的颜色对应关系校验未通过：${_.errors.join("；")}`,{errors:_.errors,rawText:J.slice(0,1200)});return _.data}async function m5($){if($.localDemoMode)return{ok:!0,message:"当前处于「本地模拟调试模式」，未向外部 AI 接口发请求。"};return{ok:!0,message:`连接成功！接口返回：${(await S0($,{systemPrompt:'你是连接测试助手，请返回 JSON {"ok": true, "message": "connected"}。',userPrompt:'请仅返回 {"ok": true, "message": "connected"}',images:[]})).trim().slice(0,120)}`}}function A($){return String($??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;")}function g5($){if(!Number.isFinite($)||$<=0)return"0 B";if($<1024)return`${$} B`;if($<1048576)return`${($/1024).toFixed(1)} KB`;return`${($/1048576).toFixed(2)} MB`}function Z5($){if(!$)return"";let Z=Math.max(0,Math.floor((Date.now()-$)/1000));if(Z<60)return"刚刚";if(Z<3600)return`${Math.floor(Z/60)} 分钟前`;if(Z<86400)return`${Math.floor(Z/3600)} 小时前`;let Y=new Date($);return`${Y.getMonth()+1}/${Y.getDate()} ${String(Y.getHours()).padStart(2,"0")}:${String(Y.getMinutes()).padStart(2,"0")}`}function v($,Z=2600){let Y=document.getElementById("toast-root");if(!Y)return;let Q=document.createElement("div");Q.className="toast",Q.textContent=$,Y.appendChild(Q),setTimeout(()=>{Q.remove()},Z)}var v0=null;function V0({title:$="处理中…",subtitle:Z="",progress:Y=null,onCancel:Q=null}={}){let K=document.getElementById("loading-overlay"),G=document.getElementById("loading-title"),V=document.getElementById("loading-subtitle"),W=document.getElementById("loading-progress-wrap"),J=document.getElementById("loading-progress-fill"),X=document.getElementById("btn-loading-cancel");if(G.textContent=$,V.textContent=Z,V.classList.toggle("hidden",!Z),typeof Y==="number")W.classList.remove("hidden"),J.style.width=`${Math.max(0,Math.min(100,Math.round(Y*100)))}%`;else W.classList.add("hidden"),J.style.width="0%";v0=Q,X.classList.toggle("hidden",!Q),X.onclick=()=>{if(v0)v0()},K.classList.remove("hidden")}function r(){let $=document.getElementById("loading-overlay");if(v0=null,$)$.classList.add("hidden")}var h0=null;function F0($,Z,Y=null){y0();let Q=document.getElementById("sheet-backdrop"),K=document.getElementById("sheet-panel");if(K.innerHTML=$,Q.classList.remove("hidden"),h0=Y,Q.onclick=(G)=>{if(G.target===Q)y0()},Z)Z(K,y0)}function y0(){let $=document.getElementById("sheet-backdrop"),Z=document.getElementById("sheet-panel");if(h0){try{h0()}catch{}h0=null}if($)$.classList.add("hidden");if(Z)Z.innerHTML=""}function L0($,Z){let Y=URL.createObjectURL($),Q=document.createElement("a");Q.href=Y,Q.download=Z,Q.rel="noopener",document.body.appendChild(Q),Q.click(),Q.remove(),setTimeout(()=>URL.revokeObjectURL(Y),1e4)}function N0($,Z){try{if(typeof navigator>"u"||!navigator.share||!navigator.canShare)return!1;let Y=new File([$],Z,{type:$.type||"application/octet-stream"});return navigator.canShare({files:[Y]})}catch{return!1}}async function I0($,Z,Y=""){let Q=new File([$],Z,{type:$.type||"application/octet-stream"});await navigator.share({files:[Q],title:Y||Z})}function H0($,Z,Y){let Q=($||"photo").replace(/\.[^.]+$/,"").slice(0,40),K=(Z||"lut").replace(/[\\/:*?"<>|\s]+/g,"_").replace(/^_+|_+$/g,"").slice(0,24);return`${Q}_${K||"lut"}.${Y}`}function d5($,Z="srgb",Y=360){let Q=Math.min(1,Y/Math.max($.width,$.height)),K=Math.max(1,Math.round($.width*Q)),G=Math.max(1,Math.round($.height*Q)),V=t(),W=Z==="display-p3"&&V.canvas2d?"display-p3":"srgb",J=document.createElement("canvas");J.width=K,J.height=G;let X=J.getContext("2d",{colorSpace:W,willReadFrequently:!0});X.drawImage($,0,0,K,G);let _=X.getImageData(0,0,K,G);return J.width=0,J.height=0,{width:K,height:G,colorSpace:W,pixels:_.data}}function p5($,Z,Y){let{width:Q,height:K,colorSpace:G,pixels:V}=$,W=t0(Z),J=G==="display-p3";Y.width=Q,Y.height=K;let X=Y.getContext("2d",{colorSpace:G}),_=X.createImageData(Q,K),D=_.data,k=Q*K;for(let O=0;O<k;O++){let q=O*4,M=V[q]/255,E=V[q+1]/255,B=V[q+2]/255;if(J){let[R,j,S]=k5(M,E,B),I=P(R),w=P(j),z=P(S),[F,L,N]=W(I,w,z),[C,b,H]=z5(F+(R-I),L+(j-w),N+(S-z));M=P(C),E=P(b),B=P(H)}else[M,E,B]=W(M,E,B);D[q]=Math.round(M*255),D[q+1]=Math.round(E*255),D[q+2]=Math.round(B*255),D[q+3]=V[q+3]}X.putImageData(_,0,0)}var c5=`#version 300 es
+precision highp float;
+const vec2 POS[4] = vec2[4](
+  vec2(-1.0, -1.0),
+  vec2( 1.0, -1.0),
+  vec2(-1.0,  1.0),
+  vec2( 1.0,  1.0)
+);
+out vec2 vUv;
+void main() {
+  vec2 p = POS[gl_VertexID];
+  vUv = p * 0.5 + 0.5;
+  gl_Position = vec4(p, 0.0, 1.0);
+}
+`,w8=`#version 300 es
+precision highp float;
+precision highp sampler3D;
+
+uniform sampler2D uImage;
+uniform sampler3D uLut;
+uniform float uLutSize;
+uniform float uStrength;
+uniform int uFlipY;
+// 0 = same space (no conversion), 1 = source is Display P3 & LUT is sRGB, 2 = source is sRGB & LUT is Display P3
+uniform int uColorConvertMode;
+uniform int uDitherOutput;
+uniform int uShowOriginal;
+uniform int uSplitEnabled;
+uniform float uSplitPos;
+
+in vec2 vUv;
+out vec4 outColor;
+
+vec3 toLinear(vec3 c) {
+  vec3 a = abs(c);
+  vec3 lin = mix(a / 12.92, pow((a + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), a));
+  return sign(c) * lin;
+}
+
+vec3 toGamma(vec3 c) {
+  vec3 a = abs(c);
+  vec3 enc = mix(a * 12.92, 1.055 * pow(a, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), a));
+  return sign(c) * enc;
+}
+
+// Column-major GLSL mat3 for Linear Display P3 -> Linear sRGB
+const mat3 M_P3_TO_SRGB = mat3(
+   1.2249401763, -0.0420569547, -0.0196375546,
+  -0.2249401763,  1.0420569547, -0.0786360456,
+   0.0000000000,  0.0000000000,  1.0982736002
+);
+
+// Column-major GLSL mat3 for Linear sRGB -> Linear Display P3
+const mat3 M_SRGB_TO_P3 = mat3(
+   0.8224619687,  0.0331941989,  0.0170826307,
+   0.1775380313,  0.9668058011,  0.0723974407,
+   0.0000000000,  0.0000000000,  0.9105199286
+);
+
+vec3 p3ToSrgb(vec3 p3) {
+  return toGamma(M_P3_TO_SRGB * toLinear(p3));
+}
+
+vec3 srgbToP3(vec3 srgb) {
+  return toGamma(M_SRGB_TO_P3 * toLinear(srgb));
+}
+
+// Interleaved gradient noise for banding-free 8-bit quantization
+float ign(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
+void main() {
+  vec2 uv = uFlipY == 1 ? vec2(vUv.x, 1.0 - vUv.y) : vUv;
+  vec4 src = texture(uImage, uv);
+  vec3 orig = src.rgb;
+
+  bool bypass = (uShowOriginal == 1) || (uSplitEnabled == 1 && vUv.x < uSplitPos);
+  vec3 result = orig;
+
+  if (!bypass && uStrength > 0.0001) {
+    vec3 work = orig;
+    if (uColorConvertMode == 1) {
+      work = p3ToSrgb(orig);
+    } else if (uColorConvertMode == 2) {
+      work = srgbToP3(orig);
+    }
+
+    // Preserve wide-gamut residual outside [0, 1] smoothly without hard gamut clipping
+    vec3 clamped = clamp(work, 0.0, 1.0);
+    vec3 residual = work - clamped;
+
+    // Exact half-texel alignment for 3D LUT trilinear interpolation
+    vec3 lutCoord = (clamped * (uLutSize - 1.0) + 0.5) / uLutSize;
+    vec3 gradedWork = texture(uLut, lutCoord).rgb + residual;
+
+    vec3 graded = gradedWork;
+    if (uColorConvertMode == 1) {
+      graded = srgbToP3(gradedWork);
+    } else if (uColorConvertMode == 2) {
+      graded = p3ToSrgb(gradedWork);
+    }
+
+    result = clamp(mix(orig, graded, uStrength), 0.0, 1.0);
+  }
+
+  if (uDitherOutput == 1) {
+    float n = (ign(gl_FragCoord.xy) + ign(gl_FragCoord.xy + vec2(17.0, 31.0)) - 1.0) * (0.5 / 255.0);
+    result = clamp(result + n, 0.0, 1.0);
+  }
+
+  outColor = vec4(result, src.a);
+}
+`,x8=`#version 300 es
+precision highp float;
+
+uniform sampler2D uHdrTex;
+in vec2 vUv;
+out vec4 outColor;
+
+float ign(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
+void main() {
+  vec4 c = texture(uHdrTex, vUv);
+  float dither = (ign(gl_FragCoord.xy) + ign(gl_FragCoord.xy + vec2(17.0, 31.0)) - 1.0) * (0.5 / 255.0);
+  outColor = vec4(clamp(c.rgb + dither, 0.0, 1.0), c.a);
+}
+`;function n5($,Z,Y){let Q=$.createShader(Z);if($.shaderSource(Q,Y),$.compileShader(Q),!$.getShaderParameter(Q,$.COMPILE_STATUS)){let K=$.getShaderInfoLog(Q);throw $.deleteShader(Q),Error(`WebGL Shader 编译失败: ${K}`)}return Q}function l5($,Z,Y){let Q=n5($,$.VERTEX_SHADER,Z),K=n5($,$.FRAGMENT_SHADER,Y),G=$.createProgram();if($.attachShader(G,Q),$.attachShader(G,K),$.linkProgram(G),$.deleteShader(Q),$.deleteShader(K),!$.getProgramParameter(G,$.LINK_STATUS)){let V=$.getProgramInfoLog(G);throw $.deleteProgram(G),Error(`WebGL Program 链接失败: ${V}`)}return G}class f0{constructor($,{colorSpace:Z="srgb",preserveDrawingBuffer:Y=!1}={}){if(this.canvas=$,this.gl=$.getContext("webgl2",{alpha:!1,antialias:!1,depth:!1,stencil:!1,premultipliedAlpha:!1,preserveDrawingBuffer:Y,powerPreference:"high-performance"}),!this.gl)throw Error("当前浏览器不支持 WebGL2，无法启用硬件 3D LUT 渲染");let Q=this.gl;this.maxTextureSize=Q.getParameter(Q.MAX_TEXTURE_SIZE)||4096,this.max3DTextureSize=Q.getParameter(Q.MAX_3D_TEXTURE_SIZE)||256,this.activeColorSpace="srgb",this.setColorSpace(Z),this.hasHalfFloatFbo=Boolean(Q.getExtension("EXT_color_buffer_float")||Q.getExtension("EXT_color_buffer_half_float")),this.lutProgram=l5(Q,c5,w8),this.blitProgram=l5(Q,c5,x8),this.uLut={uImage:Q.getUniformLocation(this.lutProgram,"uImage"),uLut:Q.getUniformLocation(this.lutProgram,"uLut"),uLutSize:Q.getUniformLocation(this.lutProgram,"uLutSize"),uStrength:Q.getUniformLocation(this.lutProgram,"uStrength"),uFlipY:Q.getUniformLocation(this.lutProgram,"uFlipY"),uColorConvertMode:Q.getUniformLocation(this.lutProgram,"uColorConvertMode"),uDitherOutput:Q.getUniformLocation(this.lutProgram,"uDitherOutput"),uShowOriginal:Q.getUniformLocation(this.lutProgram,"uShowOriginal"),uSplitEnabled:Q.getUniformLocation(this.lutProgram,"uSplitEnabled"),uSplitPos:Q.getUniformLocation(this.lutProgram,"uSplitPos")},this.uBlit={uHdrTex:Q.getUniformLocation(this.blitProgram,"uHdrTex")},this.vao=Q.createVertexArray(),this.imageTex=Q.createTexture(),this.lutTex=Q.createTexture(),this.fbo=null,this.fboTex=null,this.fboWidth=0,this.fboHeight=0,this.lutSize=0,this.lutColorSpace="srgb",this.sourceColorSpace=Z,this.imageWidth=0,this.imageHeight=0,this.lutBitDepth="RGBA16F"}setColorSpace($){let Z=this.gl;this.sourceColorSpace=$;let Y=t(),Q=$==="display-p3"&&Y.webgl2?"display-p3":"srgb";try{if("drawingBufferColorSpace"in Z)Z.drawingBufferColorSpace=Q;if("unpackColorSpace"in Z)Z.unpackColorSpace=Q;this.activeColorSpace=Q}catch{this.activeColorSpace="srgb"}}_ensureFbo($,Z){if(!this.hasHalfFloatFbo)return!1;if(this.fbo&&this.fboWidth===$&&this.fboHeight===Z)return!0;let Y=this.gl;if(this.fbo)Y.deleteFramebuffer(this.fbo);if(this.fboTex)Y.deleteTexture(this.fboTex);this.fboTex=Y.createTexture(),Y.bindTexture(Y.TEXTURE_2D,this.fboTex),Y.texParameteri(Y.TEXTURE_2D,Y.TEXTURE_MIN_FILTER,Y.NEAREST),Y.texParameteri(Y.TEXTURE_2D,Y.TEXTURE_MAG_FILTER,Y.NEAREST),Y.texParameteri(Y.TEXTURE_2D,Y.TEXTURE_WRAP_S,Y.CLAMP_TO_EDGE),Y.texParameteri(Y.TEXTURE_2D,Y.TEXTURE_WRAP_T,Y.CLAMP_TO_EDGE),Y.texImage2D(Y.TEXTURE_2D,0,Y.RGBA16F,$,Z,0,Y.RGBA,Y.HALF_FLOAT,null),this.fbo=Y.createFramebuffer(),Y.bindFramebuffer(Y.FRAMEBUFFER,this.fbo),Y.framebufferTexture2D(Y.FRAMEBUFFER,Y.COLOR_ATTACHMENT0,Y.TEXTURE_2D,this.fboTex,0);let Q=Y.checkFramebufferStatus(Y.FRAMEBUFFER);if(Y.bindFramebuffer(Y.FRAMEBUFFER,null),Q!==Y.FRAMEBUFFER_COMPLETE)return this.hasHalfFloatFbo=!1,Y.deleteFramebuffer(this.fbo),Y.deleteTexture(this.fboTex),this.fbo=null,this.fboTex=null,!1;return this.fboWidth=$,this.fboHeight=Z,!0}setImage($,Z,Y){let Q=this.gl;this.imageWidth=Z,this.imageHeight=Y,this.canvas.width=Z,this.canvas.height=Y,Q.activeTexture(Q.TEXTURE0),Q.bindTexture(Q.TEXTURE_2D,this.imageTex),Q.texParameteri(Q.TEXTURE_2D,Q.TEXTURE_MIN_FILTER,Q.LINEAR),Q.texParameteri(Q.TEXTURE_2D,Q.TEXTURE_MAG_FILTER,Q.LINEAR),Q.texParameteri(Q.TEXTURE_2D,Q.TEXTURE_WRAP_S,Q.CLAMP_TO_EDGE),Q.texParameteri(Q.TEXTURE_2D,Q.TEXTURE_WRAP_T,Q.CLAMP_TO_EDGE),Q.pixelStorei(Q.UNPACK_ALIGNMENT,1),Q.texImage2D(Q.TEXTURE_2D,0,Q.RGBA,Q.RGBA,Q.UNSIGNED_BYTE,$)}setLut($){let Z=this.gl,Y=$.size;if(Y>this.max3DTextureSize)throw Error(`设备最大支持 ${this.max3DTextureSize}^3 的 3D 纹理，当前 LUT 为 ${Y}^3`);this.lutSize=Y,this.lutColorSpace=$.colorSpace||"srgb",Z.activeTexture(Z.TEXTURE1),Z.bindTexture(Z.TEXTURE_3D,this.lutTex),Z.texParameteri(Z.TEXTURE_3D,Z.TEXTURE_MIN_FILTER,Z.LINEAR),Z.texParameteri(Z.TEXTURE_3D,Z.TEXTURE_MAG_FILTER,Z.LINEAR),Z.texParameteri(Z.TEXTURE_3D,Z.TEXTURE_WRAP_S,Z.CLAMP_TO_EDGE),Z.texParameteri(Z.TEXTURE_3D,Z.TEXTURE_WRAP_T,Z.CLAMP_TO_EDGE),Z.texParameteri(Z.TEXTURE_3D,Z.TEXTURE_WRAP_R,Z.CLAMP_TO_EDGE),Z.pixelStorei(Z.UNPACK_ALIGNMENT,1),Z.getError();let Q=R5($.data,Y);if(Z.texImage3D(Z.TEXTURE_3D,0,Z.RGBA16F,Y,Y,Y,0,Z.RGBA,Z.HALF_FLOAT,Q),Z.getError()!==Z.NO_ERROR){let K=C5($.data,Y);Z.texImage3D(Z.TEXTURE_3D,0,Z.RGBA8,Y,Y,Y,0,Z.RGBA,Z.UNSIGNED_BYTE,K),this.lutBitDepth="RGBA8"}else this.lutBitDepth="RGBA16F"}_getColorConvertMode(){let $=this.activeColorSpace==="display-p3",Z=this.lutColorSpace==="display-p3";if($&&!Z)return 1;if(!$&&Z)return 2;return 0}render({strength:$=1,showOriginal:Z=!1,splitEnabled:Y=!1,splitPos:Q=0.5}={}){if(!this.lutSize||!this.imageWidth||!this.imageHeight)return;let K=this.gl,G=this.imageWidth,V=this.imageHeight,W=this._ensureFbo(G,V),J=this._getColorConvertMode();if(K.bindVertexArray(this.vao),K.viewport(0,0,G,V),K.bindFramebuffer(K.FRAMEBUFFER,W?this.fbo:null),K.useProgram(this.lutProgram),K.activeTexture(K.TEXTURE0),K.bindTexture(K.TEXTURE_2D,this.imageTex),K.uniform1i(this.uLut.uImage,0),K.activeTexture(K.TEXTURE1),K.bindTexture(K.TEXTURE_3D,this.lutTex),K.uniform1i(this.uLut.uLut,1),K.uniform1f(this.uLut.uLutSize,this.lutSize),K.uniform1f(this.uLut.uStrength,$),K.uniform1i(this.uLut.uFlipY,1),K.uniform1i(this.uLut.uColorConvertMode,J),K.uniform1i(this.uLut.uDitherOutput,W?0:1),K.uniform1i(this.uLut.uShowOriginal,Z?1:0),K.uniform1i(this.uLut.uSplitEnabled,Y?1:0),K.uniform1f(this.uLut.uSplitPos,Q),K.drawArrays(K.TRIANGLE_STRIP,0,4),W)K.bindFramebuffer(K.FRAMEBUFFER,null),K.useProgram(this.blitProgram),K.activeTexture(K.TEXTURE0),K.bindTexture(K.TEXTURE_2D,this.fboTex),K.uniform1i(this.uBlit.uHdrTex,0),K.drawArrays(K.TRIANGLE_STRIP,0,4);K.bindVertexArray(null)}getDiagnostics(){return{activeColorSpace:this.activeColorSpace,lutColorSpace:this.lutColorSpace,lutBitDepth:this.lutBitDepth,highBitDepthFbo:this.hasHalfFloatFbo,maxTextureSize:this.maxTextureSize}}dispose(){let $=this.gl;if(!$)return;if(this.fbo)$.deleteFramebuffer(this.fbo);if(this.fboTex)$.deleteTexture(this.fboTex);if(this.imageTex)$.deleteTexture(this.imageTex);if(this.lutTex)$.deleteTexture(this.lutTex);if(this.vao)$.deleteVertexArray(this.vao);if(this.lutProgram)$.deleteProgram(this.lutProgram);if(this.blitProgram)$.deleteProgram(this.blitProgram);let Z=$.getExtension("WEBGL_lose_context");if(Z)Z.loseContext();this.canvas.width=0,this.canvas.height=0,this.gl=null}}function i5(){return new Promise(($)=>setTimeout($,0))}function S8($,Z,Y){return new Promise((Q,K)=>{$.toBlob((G)=>{if(G)Q(G);else K(Error("导出图片编码失败（可能因图片像素过大超出 Safari 单画布限制）"))},Z,Y)})}async function r5({originalBlob:$,lut:Z,strength:Y,colorSpace:Q="srgb",iccProfileBytes:K=null,mimeType:G="image/jpeg",jpegQuality:V=0.96,onProgress:W=()=>{}}){W(0.05,"正在解码原图…");let{element:J,width:X,height:_}=await Q0($),D=t(),k=Q==="display-p3"&&D.canvas2d?"display-p3":"srgb",O=document.createElement("canvas"),q=new f0(O,{colorSpace:Q,preserveDrawingBuffer:!0});q.setLut(Z);let M=Math.min(1536,q.maxTextureSize),E=Math.ceil(X/M),B=Math.ceil(_/M),R=E*B,j=document.createElement("canvas"),S=j.getContext("2d",{colorSpace:k}),I=document.createElement("canvas");I.width=X,I.height=_;let w=I.getContext("2d",{colorSpace:k});if(!w)throw q.dispose(),Error("无法分配原分辨率导出画布，请关闭其他标签页后重试。");let z=0;try{for(let L=0;L<B;L++)for(let N=0;N<E;N++){let C=N*M,b=L*M,H=Math.min(M,X-C),T=Math.min(M,_-b);if(j.width!==H||j.height!==T)j.width=H,j.height=T;S.clearRect(0,0,H,T),S.drawImage(J,C,b,H,T,0,0,H,T),q.setImage(j,H,T),q.render({strength:Y,showOriginal:!1,splitEnabled:!1}),w.drawImage(O,0,0,H,T,C,b,H,T),z++,W(0.1+0.72*(z/R),R>1?`正在原图分块处理 (${z}/${R})…`:"正在按原分辨率套用 LUT…"),await i5()}}finally{q.dispose(),j.width=0,j.height=0}W(0.86,G==="image/png"?"正在编码无损 PNG…":"正在编码高质量 JPEG…"),await i5();let F;try{F=await S8(I,G,G==="image/jpeg"?V:void 0)}finally{I.width=0,I.height=0}return W(0.95,"正在校色域元数据…"),F=await C0(F,{colorSpace:Q,iccProfileBytes:K}),W(1,"导出完成"),{blob:F,width:X,height:_,colorSpace:Q,mimeType:G,tilesProcessed:R}}var v8=["清透日系胶片","暖调日落复古","电影感青橙对比","低饱和纪实人文","通透自然人像","冷调城市夜景"];function h8($,Z){let Y="warn",Q="AI 接口尚未配置 · 点击前往设置";if($.localDemoMode)Y="demo",Q="本地模拟调试模式（非真实 AI）· 点击切换";else if(M0($)){Y="ok";let K=A0($);Q=`已配置 AI 接口 (${K?K.label:s.find((V)=>V.id===$.protocol)?.id||$.protocol}${$.model?` · ${$.model}`:""})`}return{html:`
+      <button id="home-ai-status" class="status-pill" type="button">
+        <span class="status-pill-left">
+          <span class="status-dot ${Y}"></span>
+          <span class="status-pill-text">${A(Q)}</span>
+        </span>
+        <span style="color:var(--text-muted);font-size:12px;flex-shrink:0;">设置 ›</span>
+      </button>
+    `,bind(K){let G=K.querySelector("#home-ai-status");if(G)G.onclick=Z}}}function o5($,Z,Y){let Q=h8(Z.settings,()=>Y.navigate("settings")),K=Z.savedSessionMeta,G="";if(K&&K.fileName){let J=K.screen==="editor"?`编辑中 · 强度 ${Math.round((K.strength??1)*100)}%`:K.screen==="recommendations"?"已生成风格推荐":"已选定照片";G=`
+      <section class="card">
+        <div class="section-label">
+          <span>上次未保存进度（本地自动保存）</span>
+          <span style="font-weight:400;color:var(--text-muted)">${A(Z5(K.updatedAt))}</span>
+        </div>
+        <div class="resume-card">
+          ${K.thumbDataUrl?`<img class="resume-thumb" src="${A(K.thumbDataUrl)}" alt="上次照片缩略图" />`:""}
+          <div class="resume-meta">
+            <div class="resume-name">${A(K.fileName)}</div>
+            <div class="resume-sub">${K.originalWidth||"?"} × ${K.originalHeight||"?"} · ${K.colorSpace==="display-p3"?"Display P3":"sRGB"} · ${A(J)}</div>
+            <div class="btn-row">
+              <button id="btn-resume-session" class="btn btn-primary btn-sm" type="button">继续编辑</button>
+              <button id="btn-discard-session" class="btn btn-ghost btn-sm" type="button">丢弃</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    `}$.innerHTML=`
+    ${Q.html}
+
+    <section class="hero-card">
+      <div class="hero-badge">AI 定色 · WebGL 3D LUT · 不重画原图</div>
+      <h2 class="hero-title">给照片定制专属风格 LUT</h2>
+      <p class="hero-subtitle">
+        AI 仅根据缩小图给出颜色对应关系，由程序拟合生成 .cube 3D LUT 并按原分辨率套回原图，完整保留细节、构图与 Display P3 色域。
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+        <button id="btn-pick-library" class="btn btn-primary btn-block" type="button">
+          从相册选择照片
+        </button>
+        <button id="btn-pick-camera" class="btn btn-secondary btn-block" type="button">
+          调用相机拍摄
+        </button>
+      </div>
+    </section>
+
+    ${G}
+
+    <section class="card">
+      <div class="section-label"><span>工具与扩展</span></div>
+      <div class="btn-row">
+        <button id="btn-open-lut-lib" class="btn btn-secondary btn-sm" type="button">
+          本地 LUT 库 (${Z.savedLutsCount})
+        </button>
+        <button id="btn-open-retouch-info" class="btn btn-ghost btn-sm" type="button">
+          AI 修图（后续能力）
+        </button>
+      </div>
+    </section>
+  `,Q.bind($),$.querySelector("#btn-pick-library").onclick=Y.pickPhotoFromLibrary,$.querySelector("#btn-pick-camera").onclick=Y.pickPhotoFromCamera,$.querySelector("#btn-open-lut-lib").onclick=()=>Y.openLutLibrarySheet(),$.querySelector("#btn-open-retouch-info").onclick=()=>f8();let V=$.querySelector("#btn-resume-session");if(V)V.onclick=Y.resumeSavedSession;let W=$.querySelector("#btn-discard-session");if(W)W.onclick=Y.discardSavedSession}function a5($,Z,Y){let Q=Z.photo;if(!Q){Y.navigate("home");return}let K=Z.refPhotos.length>0,G=Boolean(Z.textPrompt&&Z.textPrompt.trim()),V=K||G,W=Z.styleIntensity||"standard",J=Y0.find((M)=>M.id===W)||Y0[1],X=Z.refPhotos.map((M,E)=>`
+      <div class="ref-item">
+        <img src="${A(M.thumbDataUrl)}" alt="参考图 ${E+1}" />
+        <button class="ref-remove" data-ref-id="${A(M.id)}" type="button" aria-label="移除参考图">×</button>
+      </div>
+    `).join("");$.innerHTML=`
+    <section class="card">
+      <div class="photo-strip">
+        <img class="photo-strip-thumb" src="${A(Q.thumbDataUrl)}" alt="当前照片" />
+        <div class="photo-strip-info">
+          <div class="photo-filename">${A(Q.fileName)}</div>
+          <div class="badge-row">
+            <span class="badge">${Q.originalWidth} × ${Q.originalHeight}</span>
+            <span class="badge ${Q.colorSpace==="display-p3"?"p3":""}">
+              ${Q.colorSpace==="display-p3"?"Display P3":"sRGB"}
+            </span>
+            ${Q.wasHeicConverted?'<span class="badge accent">HEIC 已转为 JPEG</span>':""}
+            ${Q.wasHeic&&!Q.wasHeicConverted?'<span class="badge">HEIC 原图</span>':""}
+          </div>
+          ${Q.heicNote?`<div class="field-hint">${A(Q.heicNote)}</div>`:""}
+        </div>
+        <button id="btn-change-photo" class="btn btn-ghost btn-sm" type="button">换图</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-label">
+        <span>1. 参考照片（可选，最多 4 张）</span>
+        <span style="font-weight:400;color:var(--text-muted)">${Z.refPhotos.length}/4</span>
+      </div>
+      <p class="card-desc" style="margin-bottom:12px;">
+        上传 1 张或多张你喜欢的色调参考图，AI 会分析缩小后的参考图并提取颜色对应关系。
+      </p>
+      <div class="ref-grid">
+        ${X}
+        ${Z.refPhotos.length<4?`<button id="btn-add-ref" class="ref-add-btn" type="button">
+                <span style="font-size:20px;line-height:1;">+</span>
+                <span>添加参考</span>
+              </button>`:""}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="field">
+        <label for="input-style-prompt">2. 风格文字描述（可选）</label>
+        <textarea
+          id="input-style-prompt"
+          class="textarea-input"
+          placeholder="例如：柯达胶片暖调，阴影微青，高光柔和，保留自然肤色…（也可以留空让 AI 自动推荐）"
+        >${A(Z.textPrompt||"")}</textarea>
+      </div>
+      <div class="chip-row">
+        ${v8.map((M)=>`<button class="chip" data-chip="${A(M)}" type="button">${A(M)}</button>`).join("")}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="field">
+        <label>3. 风格浓郁度</label>
+        <div class="segmented cols-3" id="seg-style-intensity">
+          ${Y0.map((M)=>`<button type="button" data-intensity="${A(M.id)}" class="${W===M.id?"active":""}">${A(M.label)}</button>`).join("")}
+        </div>
+        <p id="style-intensity-hint" class="field-hint">${A(J.shortDesc)}</p>
+      </div>
+    </section>
+
+    ${!M0(Z.settings)?`<div class="callout warn">
+            <strong>尚未配置 AI 接口</strong>：请先点击右上角设置填写接口地址、模型名与密钥；或直接导入已有 <code>.cube</code> 文件。
+          </div>`:""}
+
+    <div class="sticky-cta">
+      <button id="btn-style-submit" class="btn btn-primary btn-block" type="button">
+        ${V?"直接生成风格 LUT":"什么都不填 · 让 AI 推荐风格"}
+      </button>
+      <div class="btn-row">
+        <button id="btn-import-cube-direct" class="btn btn-secondary btn-sm" type="button">导入 .cube 文件</button>
+        <button id="btn-pick-saved-lut" class="btn btn-secondary btn-sm" type="button">从本地库选 LUT (${Z.savedLutsCount})</button>
+      </div>
+    </div>
+  `,$.querySelector("#btn-change-photo").onclick=Y.pickPhotoFromLibrary;let _=$.querySelector("#btn-add-ref");if(_)_.onclick=Y.pickReferencePhotos;$.querySelectorAll(".ref-remove").forEach((M)=>{M.onclick=()=>Y.removeReferencePhoto(M.dataset.refId)});let D=$.querySelector("#input-style-prompt"),k=$.querySelector("#btn-style-submit"),O=()=>{let M=Z.refPhotos.length>0||Boolean(D.value.trim());k.textContent=M?"直接生成风格 LUT":"什么都不填 · 让 AI 推荐风格"};D.addEventListener("input",()=>{Y.setTextPrompt(D.value),O()}),$.querySelectorAll(".chip").forEach((M)=>{M.onclick=()=>{let E=M.dataset.chip,B=D.value.trim();D.value=B?`${B}，${E}`:E,Y.setTextPrompt(D.value),O()}});let q=$.querySelector("#style-intensity-hint");$.querySelectorAll("#seg-style-intensity button").forEach((M)=>{M.onclick=()=>{let E=M.dataset.intensity;Y.setStyleIntensity(E),$.querySelectorAll("#seg-style-intensity button").forEach((R)=>{R.classList.toggle("active",R===M)});let B=Y0.find((R)=>R.id===E);if(B&&q)q.textContent=B.shortDesc}}),k.onclick=()=>{if(Z.refPhotos.length>0||D.value.trim())Y.generateLutFromInputs();else Y.requestRecommendations()},$.querySelector("#btn-import-cube-direct").onclick=Y.importCubeFile,$.querySelector("#btn-pick-saved-lut").onclick=()=>Y.openLutLibrarySheet({applyToCurrentPhoto:!0})}function s5($,Z,Y){let Q=Z.recommendationsResult;if(!Z.photo||!Q){Y.navigate("style-input");return}let K=Z.selectedRecId||Q.recommendations[0]?.id,G=Q.recommendations.find((W)=>W.id===K)||Q.recommendations[0];$.innerHTML=`
+    <section class="card">
+      <div class="badge-row" style="margin-bottom:8px;">
+        <span class="badge accent">AI 识别：${A(Q.photoType)}</span>
+        <span class="badge">临时预览 · 点选后生成完整 ${Z.settings.lutSize}³ LUT</span>
+      </div>
+      <p class="card-desc">${A(Q.analysis||"已根据照片内容生成以下风格小预览，点选其一即可拟合完整 3D LUT。")}</p>
+    </section>
+
+    <div class="rec-grid" id="rec-grid">
+      ${Q.recommendations.map((W)=>{let J=W.id===G.id;return`
+            <button class="rec-card ${J?"selected":""}" data-rec-id="${A(W.id)}" type="button">
+              <div class="rec-canvas-wrap">
+                <canvas data-rec-canvas="${A(W.id)}"></canvas>
+                ${J?'<span class="rec-check">✓</span>':""}
+              </div>
+              <div class="rec-body">
+                <div class="rec-name">${A(W.name)}</div>
+                <div class="rec-desc">${A(W.description)}</div>
+              </div>
+            </button>
+          `}).join("")}
+    </div>
+
+    ${G?`<section class="card">
+            <div class="card-title">${A(G.name)}</div>
+            <p class="card-desc">${A(G.styleDirection||G.description)}</p>
+            ${G.tags?.length?`<div class="badge-row" style="margin-top:8px;">${G.tags.map((W)=>`<span class="badge">${A(W)}</span>`).join("")}</div>`:""}
+          </section>`:""}
+
+    <div class="sticky-cta">
+      <button id="btn-confirm-rec" class="btn btn-primary btn-block" type="button">
+        生成「${A(G?.name||"所选风格")}」完整 LUT
+      </button>
+      <div class="btn-row">
+        <button id="btn-refresh-rec" class="btn btn-secondary btn-sm" type="button">换一批推荐</button>
+        <button id="btn-back-style-input" class="btn btn-ghost btn-sm" type="button">改用参考图 / 描述</button>
+      </div>
+    </div>
+  `;let V=d5(Z.photo.previewCanvas,Z.photo.colorSpace,340);for(let W of Q.recommendations){let J=$.querySelector(`canvas[data-rec-canvas="${CSS.escape(W.id)}"]`);if(J)p5(V,W.previewParams,J)}$.querySelectorAll(".rec-card").forEach((W)=>{W.onclick=()=>Y.selectRecommendation(W.dataset.recId)}),$.querySelector("#btn-confirm-rec").onclick=()=>{Y.generateLutFromRecommendation(G)},$.querySelector("#btn-refresh-rec").onclick=()=>{Y.requestRecommendations({avoidNames:Q.recommendations.map((W)=>W.name)})},$.querySelector("#btn-back-style-input").onclick=()=>Y.navigate("style-input")}function t5($,Z,Y){if(!Z.photo||!Z.lut)return Y.navigate(Z.photo?"style-input":"home"),null;let{photo:Q,lut:K}=Z,G=Math.round(Z.strength*100),V=Boolean(Z.splitCompare),W=typeof Z.splitPos==="number"?Z.splitPos:0.5;$.innerHTML=`
+    <div class="editor-stage" id="editor-stage">
+      <canvas id="editor-gl-canvas" class="editor-canvas"></canvas>
+      <div id="stage-pill-left" class="stage-pill">${V?"原图":"按住对比原图"}</div>
+      ${V?'<div class="stage-pill stage-pill-right">LUT</div>':""}
+      <div id="split-handle" class="split-handle ${V?"":"hidden"}" style="left:${Math.round(W*100)}%;">
+        <div class="split-knob">⇄</div>
+      </div>
+    </div>
+
+    <section class="card" style="padding:14px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <div style="min-width:0;">
+          <div class="card-title" style="margin-bottom:2px;">${A(K.title)}</div>
+          ${K.description?`<div class="card-desc">${A(K.description)}</div>`:""}
+        </div>
+        <button id="btn-toggle-split" class="btn ${V?"btn-primary":"btn-secondary"} btn-sm" type="button" style="flex-shrink:0;">
+          ${V?"退出分屏":"分屏对比"}
+        </button>
+      </div>
+
+      <div class="badge-row" style="margin-bottom:12px;">
+        <span class="badge accent">${K.size}³ 3D LUT</span>
+        <span class="badge ${Q.colorSpace==="display-p3"?"p3":""}">
+          原图 ${Q.colorSpace==="display-p3"?"Display P3":"sRGB"}
+        </span>
+        <span class="badge">导出 ${Q.originalWidth} × ${Q.originalHeight}</span>
+        <span id="badge-webgl-precision" class="badge">WebGL2</span>
+      </div>
+
+      <div class="section-label" style="margin-bottom:2px;">
+        <span>LUT 强度（支持 0%–150% 加浓/减淡）</span>
+        <button id="btn-reset-strength" type="button" style="background:none;border:none;color:var(--accent);font-size:12px;padding:4px 0;cursor:pointer;">重置 100%</button>
+      </div>
+      <div class="slider-row">
+        <input id="slider-strength" class="range-slider" type="range" min="0" max="150" step="1" value="${G}" aria-label="LUT 强度" />
+        <span id="slider-strength-val" class="slider-val">${G}%</span>
+      </div>
+    </section>
+
+    <button id="btn-export-photo" class="btn btn-primary btn-block" type="button">
+      导出原分辨率照片 (${Q.originalWidth} × ${Q.originalHeight})
+    </button>
+
+    <div class="tool-grid">
+      <button id="btn-export-cube" class="btn btn-secondary btn-sm" type="button">导出 .cube</button>
+      <button id="btn-save-lut-lib" class="btn btn-secondary btn-sm" type="button">存入本地 LUT 库</button>
+      <button id="btn-import-cube-editor" class="btn btn-secondary btn-sm" type="button">导入其他 .cube</button>
+      <button id="btn-adjust-style" class="btn btn-ghost btn-sm" type="button">重新生成 / 换风格</button>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px;font-size:12px;color:var(--text-muted);">
+      <span>LUT 色彩空间：${K.colorSpace==="display-p3"?"Display P3":"sRGB"}</span>
+      <button id="btn-toggle-lut-cs" type="button" style="background:none;border:none;color:var(--text-secondary);font-size:12px;text-decoration:underline;cursor:pointer;">
+        切换 LUT 色域 (${K.colorSpace==="display-p3"?"改为 sRGB":"改为 P3"})
+      </button>
+    </div>
+  `;let J=$.querySelector("#editor-gl-canvas"),X=null,_=Z.strength,D=!1,k=V,O=W;try{X=new f0(J,{colorSpace:Q.colorSpace}),X.setImage(Q.previewCanvas,Q.previewWidth,Q.previewHeight),X.setLut(K);let z=X.getDiagnostics(),F=$.querySelector("#badge-webgl-precision");if(F)F.textContent=z.highBitDepthFbo?`${z.lutBitDepth} · 半浮点渲染`:`${z.lutBitDepth} 3D纹理`}catch(z){v(z.message||"WebGL2 初始化失败",4000)}let q=()=>{if(!X)return;X.render({strength:_,showOriginal:D,splitEnabled:k,splitPos:O})};q();let M=$.querySelector("#editor-stage"),E=$.querySelector("#stage-pill-left"),B=$.querySelector("#split-handle"),R=(z)=>{let F=J.getBoundingClientRect();if(F.width<=0)return;let L=Math.max(0.02,Math.min(0.98,(z-F.left)/F.width));O=L;let N=M.getBoundingClientRect(),C=F.left-N.left+L*F.width;B.style.left=`${C}px`,Y.setSplitPos(L),q()};if(k)requestAnimationFrame(()=>{let z=J.getBoundingClientRect(),F=M.getBoundingClientRect();if(z.width>0)B.style.left=`${z.left-F.left+O*z.width}px`});let j=!1;M.addEventListener("pointerdown",(z)=>{if(M.setPointerCapture(z.pointerId),k)j=!0,R(z.clientX);else D=!0,E.textContent="正在查看：原图",q()}),M.addEventListener("pointermove",(z)=>{if(k&&j)R(z.clientX)});let S=()=>{if(j)j=!1;if(D)D=!1,E.textContent="按住对比原图",q()};M.addEventListener("pointerup",S),M.addEventListener("pointercancel",S);let I=$.querySelector("#slider-strength"),w=$.querySelector("#slider-strength-val");return I.addEventListener("input",()=>{let z=Number(I.value);_=z/100,w.textContent=`${z}%`,q(),Y.setStrength(_)}),$.querySelector("#btn-reset-strength").onclick=()=>{I.value="100",_=1,w.textContent="100%",q(),Y.setStrength(1)},$.querySelector("#btn-toggle-split").onclick=()=>{Y.toggleSplitCompare()},$.querySelector("#btn-export-photo").onclick=()=>{y8(Z,Y)},$.querySelector("#btn-export-cube").onclick=async()=>{let z=z0(K),F=new Blob([z],{type:"text/plain;charset=utf-8"}),L=H0(K.title||"style",`${K.size}x`,"cube");if(N0(F,L))try{await I0(F,L,K.title);return}catch(N){if(N&&N.name==="AbortError")return}L0(F,L),v(`已导出 ${L}`)},$.querySelector("#btn-save-lut-lib").onclick=()=>Y.saveCurrentLutToLibrary(),$.querySelector("#btn-import-cube-editor").onclick=Y.importCubeFile,$.querySelector("#btn-adjust-style").onclick=()=>{Y.navigate(Z.recommendationsResult?"recommendations":"style-input")},$.querySelector("#btn-toggle-lut-cs").onclick=()=>Y.toggleLutColorSpace(),()=>{if(X)X.dispose(),X=null}}function e5($,Z,Y){let Q=Z.settings,K=s.find((H)=>H.id===Q.protocol)||s[0],G=A0(Q);$.innerHTML=`
+    <section class="card" style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <div class="card-title">AI 接口配置（支持预设与自由自定义）</div>
+        <p class="card-desc">
+          所有配置与密钥仅保存在本机浏览器的 localStorage，不会上传至任何第三方中转服务器。只需支持视觉输入（看图）的对话模型，无需生图能力。
+        </p>
+      </div>
+
+      <div class="field">
+        <label>快速选择服务商（一键填入地址与推荐视觉模型）</label>
+        <div class="preset-grid" id="ai-preset-grid">
+          ${D0.map((H)=>`
+              <button type="button" class="preset-btn ${G?.id===H.id?"active":""}" data-preset-id="${A(H.id)}">
+                <span class="preset-btn-name">${A(H.label)}</span>
+                <span class="preset-btn-tag ${H.corsDirectSupported?"ok":"warn"}">${A(H.tag)}</span>
+              </button>
+            `).join("")}
+        </div>
+        <div id="preset-note-box" class="callout ${G?G.corsDirectSupported?"info":"warn":"hidden"}" style="margin-top:4px;">
+          ${G?A(G.note):""}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cfg-protocol">接口请求格式</label>
+        <select id="cfg-protocol" class="select-input">
+          ${s.map((H)=>`<option value="${H.id}" ${Q.protocol===H.id?"selected":""}>${A(H.label)}</option>`).join("")}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="cfg-endpoint">接口地址（Endpoint URL）</label>
+        <input id="cfg-endpoint" class="text-input" type="url" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          placeholder="${A(K.endpointPlaceholder)}"
+          value="${A(Q.endpoint)}" />
+        <p class="field-hint">支持在地址中使用 <code>{model}</code> 占位符（例如 Gemini REST 路径）。</p>
+      </div>
+
+      <div class="field">
+        <label for="cfg-model">模型名称（需支持图像输入）</label>
+        <input id="cfg-model" class="text-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          placeholder="${A(K.modelPlaceholder)}"
+          value="${A(Q.model)}" />
+        <div id="preset-model-chips" class="chip-row ${G?.suggestedModels?.length?"":"hidden"}"></div>
+      </div>
+
+      <div class="field">
+        <label for="cfg-apikey">API 密钥（仅保存在本机浏览器）</label>
+        <div class="input-with-action">
+          <input id="cfg-apikey" class="text-input" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            placeholder="输入你的 API Key"
+            value="${A(Q.apiKey)}" />
+          <button id="btn-toggle-key" class="btn btn-secondary btn-sm" type="button" style="min-height:46px;">显示</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="field-hint">${Q.apiKey?"已在本地保存密钥":"当前未保存密钥"}</span>
+          ${Q.apiKey?'<button id="btn-clear-key" type="button" style="background:none;border:none;color:var(--danger);font-size:12px;cursor:pointer;padding:4px 0;">清除本地密钥</button>':""}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cfg-auth-mode">密钥传递方式</label>
+        <select id="cfg-auth-mode" class="select-input">
+          <option value="bearer" ${Q.authMode==="bearer"?"selected":""}>Authorization: Bearer &lt;key&gt;</option>
+          <option value="x-api-key" ${Q.authMode==="x-api-key"?"selected":""}>Header: x-api-key</option>
+          <option value="x-goog-api-key" ${Q.authMode==="x-goog-api-key"?"selected":""}>Header: x-goog-api-key</option>
+          <option value="query-key" ${Q.authMode==="query-key"?"selected":""}>URL 参数: ?key=&lt;key&gt;</option>
+          <option value="custom-header" ${Q.authMode==="custom-header"?"selected":""}>自定义请求头名</option>
+          <option value="none" ${Q.authMode==="none"?"selected":""}>不发送密钥</option>
+        </select>
+      </div>
+
+      <div id="custom-auth-header-wrap" class="field ${Q.authMode==="custom-header"?"":"hidden"}">
+        <label for="cfg-custom-auth-header">自定义鉴权 Header 名称</label>
+        <input id="cfg-custom-auth-header" class="text-input" type="text" value="${A(Q.customAuthHeaderName)}" placeholder="例如 X-API-Key" />
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-size:14px;font-weight:600;">启用 JSON 响应约束</div>
+          <div class="field-hint">向接口发送 response_format / responseMimeType=application/json（若接口不支持可关闭）</div>
+        </div>
+        <input id="cfg-json-format" class="switch-input" type="checkbox" ${Q.useJsonResponseFormat?"checked":""} />
+      </div>
+
+      <div class="field">
+        <label for="cfg-extra-headers">额外请求头 JSON（可选）</label>
+        <textarea id="cfg-extra-headers" class="textarea-input mono-input" style="min-height:68px;"
+          placeholder='例如 {"anthropic-dangerous-direct-browser-access": "true"}'>${A(Q.extraHeadersJson)}</textarea>
+      </div>
+
+      <div id="custom-template-wrap" class="${Q.protocol==="custom"?"":"hidden"}" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label for="cfg-custom-body">自定义请求体 JSON 模板</label>
+          <textarea id="cfg-custom-body" class="textarea-input mono-input" style="min-height:130px;">${A(Q.customBodyTemplate)}</textarea>
+          <p class="field-hint">可用占位符：<code>{{model}}</code>、<code>{{systemPrompt}}</code>、<code>{{userPrompt}}</code>、<code>{{imagesDataUrls}}</code>、<code>{{imagesBase64}}</code></p>
+        </div>
+        <div class="field">
+          <label for="cfg-custom-path">响应文本提取路径（点分隔）</label>
+          <input id="cfg-custom-path" class="text-input mono-input" type="text" value="${A(Q.customResponsePath)}" placeholder="例如 choices.0.message.content" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-test-ai" class="btn btn-secondary btn-sm" type="button">测试接口连接</button>
+        <button id="btn-save-settings" class="btn btn-primary btn-sm" type="button">保存配置</button>
+      </div>
+
+      <div id="test-result-box" class="callout hidden"></div>
+
+      <div class="callout info">
+        <strong>待确认限制 · 浏览器跨域（CORS）说明：</strong><br />
+        本应用严格按设计文档采用纯前端直连、不依赖自建后端。如果所选 AI 接口未开启浏览器 CORS 允许，Safari 会拦截直接请求；待最终确认所用接口后，再决定对应跨域处理方式。
+      </div>
+    </section>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-title">LUT 与图像处理设置</div>
+
+      <div class="field">
+        <label>3D LUT 网格精度</label>
+        <div class="segmented" id="seg-lut-size">
+          <button type="button" data-lut-size="33" class="${Q.lutSize===33?"active":""}">33 × 33 × 33（推荐）</button>
+          <button type="button" data-lut-size="64" class="${Q.lutSize===64?"active":""}">64 × 64 × 64（高精度）</button>
+        </div>
+        <p class="field-hint">33³ 体积约 0.9MB、速度更快；64³ 约 7MB、过渡更细腻。WebGL 渲染均采用半浮点插值并加抖动防色带。</p>
+      </div>
+
+      <div class="field">
+        <label>默认导出格式</label>
+        <div class="segmented" id="seg-export-format">
+          <button type="button" data-fmt="image/jpeg" class="${Q.exportFormat==="image/jpeg"?"active":""}">高质量 JPEG</button>
+          <button type="button" data-fmt="image/png" class="${Q.exportFormat==="image/png"?"active":""}">无损 PNG</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>JPEG 导出质量：<span id="cfg-jpeg-q-label">${Math.round(Q.jpegQuality*100)}%</span></label>
+        <input id="cfg-jpeg-quality" class="range-slider" type="range" min="85" max="100" step="1" value="${Math.round(Q.jpegQuality*100)}" />
+      </div>
+
+      <div class="field">
+        <label for="cfg-ai-dim">发给 AI 的缩小图最大边长（不影响原图导出分辨率）</label>
+        <select id="cfg-ai-dim" class="select-input">
+          <option value="512" ${Q.aiMaxImageDim===512?"selected":""}>512 px（更省流量、响应更快）</option>
+          <option value="768" ${Q.aiMaxImageDim===768?"selected":""}>768 px（推荐平衡）</option>
+          <option value="1024" ${Q.aiMaxImageDim===1024?"selected":""}>1024 px（更清晰细节）</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card-title">离线调试与本地数据</div>
+      <div class="switch-row">
+        <div>
+          <div style="font-size:14px;font-weight:600;">本地模拟 AI 模式（调试用）</div>
+          <div class="field-hint">默认关闭。仅在尚未接入真实 AI 接口时，用于体验和验证推荐小预览、LUT 拟合与原图导出全流程。</div>
+        </div>
+        <input id="cfg-demo-mode" class="switch-input" type="checkbox" ${Q.localDemoMode?"checked":""} />
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div class="field-hint">本地 LUT 库已存 ${Z.savedLutsCount} 个 .cube</div>
+        <button id="btn-clear-session-cache" class="btn btn-danger btn-sm" type="button">清除上次编辑缓存</button>
+      </div>
+    </section>
+  `;let{lutSize:V,exportFormat:W}=Q,J=$.querySelector("#cfg-protocol"),X=$.querySelector("#cfg-endpoint"),_=$.querySelector("#cfg-model"),D=$.querySelector("#preset-note-box"),k=$.querySelector("#preset-model-chips"),O=$.querySelector("#cfg-apikey"),q=$.querySelector("#cfg-auth-mode"),M=$.querySelector("#custom-auth-header-wrap"),E=$.querySelector("#cfg-custom-auth-header"),B=$.querySelector("#cfg-json-format"),R=$.querySelector("#cfg-extra-headers"),j=$.querySelector("#custom-template-wrap"),S=$.querySelector("#cfg-custom-body"),I=$.querySelector("#cfg-custom-path"),w=$.querySelector("#cfg-jpeg-quality"),z=$.querySelector("#cfg-jpeg-q-label"),F=$.querySelector("#cfg-ai-dim"),L=$.querySelector("#cfg-demo-mode"),N=(H)=>{if($.querySelectorAll("#ai-preset-grid .preset-btn").forEach((T)=>{T.classList.toggle("active",Boolean(H&&T.dataset.presetId===H.id))}),H)D.className=`callout ${H.corsDirectSupported?"info":"warn"}`,D.textContent=H.note;else D.className="callout hidden",D.textContent="";if(H&&Array.isArray(H.suggestedModels)&&H.suggestedModels.length>0){let T=_.value.trim();k.classList.remove("hidden"),k.innerHTML=H.suggestedModels.map((h)=>`<button type="button" class="chip ${T===h?"active":""}" data-suggested-model="${A(h)}">${A(h)}</button>`).join(""),k.querySelectorAll("button[data-suggested-model]").forEach((h)=>{h.onclick=()=>{_.value=h.dataset.suggestedModel,k.querySelectorAll("button[data-suggested-model]").forEach((x)=>{x.classList.toggle("active",x===h)})}})}else k.classList.add("hidden"),k.innerHTML=""};N(G);let C=()=>({...Z.settings,protocol:J.value,endpoint:X.value.trim(),model:_.value.trim(),apiKey:O.value.trim(),authMode:q.value,customAuthHeaderName:E.value.trim()||"Authorization",useJsonResponseFormat:B.checked,extraHeadersJson:R.value.trim(),customBodyTemplate:S.value,customResponsePath:I.value.trim(),lutSize:V,exportFormat:W,jpegQuality:Number(w.value)/100,aiMaxImageDim:Number(F.value),localDemoMode:L.checked});$.querySelectorAll("#ai-preset-grid .preset-btn").forEach((H)=>{H.onclick=()=>{let T=H.dataset.presetId,h=D0.find((c)=>c.id===T);if(!h)return;let x=Y5(C(),T);J.value=x.protocol,X.value=x.endpoint,_.value=x.model,q.value=x.authMode,B.checked=x.useJsonResponseFormat,R.value=x.extraHeadersJson;let f=s.find((c)=>c.id===x.protocol);if(f)X.placeholder=f.endpointPlaceholder,_.placeholder=f.modelPlaceholder;M.classList.toggle("hidden",q.value!=="custom-header"),j.classList.toggle("hidden",J.value!=="custom"),N(h);let m=$.querySelector("#test-result-box");if(m)m.className="callout hidden",m.textContent="";if(v(O.value.trim()?`已切换为 ${h.label} 默认配置，请确认 API 密钥后保存`:`已填入 ${h.label} 默认配置，请输入 API 密钥后保存`),!O.value.trim())O.focus()}}),X.oninput=()=>{N(A0({endpoint:X.value}))},_.oninput=()=>{let H=_.value.trim();k.querySelectorAll("button[data-suggested-model]").forEach((T)=>{T.classList.toggle("active",T.dataset.suggestedModel===H)})},J.onchange=()=>{let H=s.find((T)=>T.id===J.value);if(H)X.placeholder=H.endpointPlaceholder,_.placeholder=H.modelPlaceholder,q.value=H.defaultAuthMode,M.classList.toggle("hidden",q.value!=="custom-header");j.classList.toggle("hidden",J.value!=="custom")},q.onchange=()=>{M.classList.toggle("hidden",q.value!=="custom-header")},$.querySelector("#btn-toggle-key").onclick=(H)=>{let T=O.type==="text";O.type=T?"password":"text",H.currentTarget.textContent=T?"显示":"隐藏"};let b=$.querySelector("#btn-clear-key");if(b)b.onclick=()=>{let H=K5();Y.updateSettings(H),v("已清除本地保存的密钥"),Y.rerender()};$.querySelectorAll("#seg-lut-size button").forEach((H)=>{H.onclick=()=>{V=Number(H.dataset.lutSize),$.querySelectorAll("#seg-lut-size button").forEach((T)=>T.classList.toggle("active",T===H)),Y.updateSettings(C())}}),$.querySelectorAll("#seg-export-format button").forEach((H)=>{H.onclick=()=>{W=H.dataset.fmt,$.querySelectorAll("#seg-export-format button").forEach((T)=>T.classList.toggle("active",T===H)),Y.updateSettings(C())}}),w.oninput=()=>{z.textContent=`${w.value}%`},w.onchange=()=>Y.updateSettings(C()),F.onchange=()=>Y.updateSettings(C()),L.onchange=()=>{Y.updateSettings(C()),v(L.checked?"已开启本地模拟调试模式":"已关闭本地模拟调试模式")},$.querySelector("#btn-save-settings").onclick=()=>{Y.updateSettings(C()),v("配置已保存到本机浏览器")},$.querySelector("#btn-test-ai").onclick=async()=>{let H=C();Y.updateSettings(H);let T=$.querySelector("#test-result-box"),h=j0(H);if(h.length>0){T.className="callout warn",T.innerHTML=`请先填写：${A(h.join("、"))}`;return}T.className="callout info",T.textContent="正在测试直连接口…";try{let x=await m5(H);T.className="callout",T.style.borderColor="rgba(76, 217, 140, 0.35)",T.style.color="#9cf0c1",T.textContent=x.message}catch(x){T.className="callout danger",T.style.borderColor="",T.style.color="",T.innerHTML=`<strong>测试失败：</strong>${A(x.message)}`}},$.querySelector("#btn-clear-session-cache").onclick=()=>{Y.discardSavedSession()}}function y8($,Z){let{photo:Y,lut:Q}=$,K=$.settings.exportFormat||"image/jpeg",G=$.settings.jpegQuality||0.96,V=null,W=null;F0("",(X,_)=>{let D=K==="image/jpeg";X.innerHTML=`
+      <div class="sheet-header">
+        <h3 class="sheet-title">导出原分辨率照片</h3>
+        <button id="btn-sheet-close" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+
+      <div class="callout">
+        原图分辨率：<strong>${Y.originalWidth} × ${Y.originalHeight}</strong><br />
+        目标色域：<strong>${Y.colorSpace==="display-p3"?"Display P3（保留广色域）":"sRGB"}</strong><br />
+        应用风格：<strong>${A(Q.title)}</strong>（强度 ${Math.round($.strength*100)}%，${Q.size}³ LUT）
+      </div>
+
+      <div class="field">
+        <label>导出格式</label>
+        <div class="segmented" id="export-fmt-seg">
+          <button type="button" data-fmt="image/jpeg" class="${D?"active":""}">高质量 JPEG</button>
+          <button type="button" data-fmt="image/png" class="${!D?"active":""}">无损 PNG</button>
+        </div>
+      </div>
+
+      <div id="export-q-wrap" class="field ${D?"":"hidden"}">
+        <label>JPEG 质量：<span id="export-q-val">${Math.round(G*100)}%</span></label>
+        <input id="export-q-slider" class="range-slider" type="range" min="85" max="100" step="1" value="${Math.round(G*100)}" />
+      </div>
+
+      <div id="export-progress-area" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+        <div id="export-progress-text" style="font-size:13px;color:var(--text-secondary);">准备导出…</div>
+        <div class="progress-bar-wrap"><div id="export-progress-fill" class="progress-bar-fill"></div></div>
+      </div>
+
+      <div id="export-result-area" class="hidden" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+      <button id="btn-run-export" class="btn btn-primary btn-block" type="button">
+        开始按原分辨率生成照片
+      </button>
+    `,X.querySelector("#btn-sheet-close").onclick=_,X.querySelectorAll("#export-fmt-seg button").forEach((j)=>{j.onclick=()=>{K=j.dataset.fmt,X.querySelectorAll("#export-fmt-seg button").forEach((S)=>S.classList.toggle("active",S===j)),X.querySelector("#export-q-wrap").classList.toggle("hidden",K!=="image/jpeg"),Z.updateSettings({...$.settings,exportFormat:K})}});let k=X.querySelector("#export-q-slider"),O=X.querySelector("#export-q-val");k.oninput=()=>{G=Number(k.value)/100,O.textContent=`${k.value}%`},k.onchange=()=>{Z.updateSettings({...$.settings,jpegQuality:G})};let q=X.querySelector("#btn-run-export"),M=X.querySelector("#export-progress-area"),E=X.querySelector("#export-progress-text"),B=X.querySelector("#export-progress-fill"),R=X.querySelector("#export-result-area");q.onclick=async()=>{if(q.disabled=!0,M.classList.remove("hidden"),R.classList.add("hidden"),R.innerHTML="",V)URL.revokeObjectURL(V),V=null;try{W=await r5({originalBlob:Y.blob,lut:Q,strength:$.strength,colorSpace:Y.colorSpace,iccProfileBytes:Y.iccProfileBytes,mimeType:K,jpegQuality:G,onProgress:(z,F)=>{E.textContent=F,B.style.width=`${Math.round(z*100)}%`}});let j=K==="image/png"?"png":"jpg",S=H0(Y.fileName,Q.title,j),I=N0(W.blob,S);V=URL.createObjectURL(W.blob),M.classList.add("hidden"),R.classList.remove("hidden"),R.innerHTML=`
+          <div class="callout" style="border-color:rgba(76,217,140,0.35);">
+            <strong>导出已就绪</strong> · ${W.width} × ${W.height} · ${g5(W.blob.size)} · ${W.colorSpace==="display-p3"?"Display P3":"sRGB"}
+          </div>
+          ${I?`<button id="btn-share-save" class="btn btn-primary btn-block" type="button">
+                  系统分享 / 存到相册
+                </button>
+                <p class="field-hint" style="text-align:center;">在 iPhone 分享面板中点击「存储图像」即可保存到系统相册。</p>`:""}
+          <button id="btn-download-save" class="btn ${I?"btn-secondary":"btn-primary"} btn-block" type="button">
+            下载图片文件 (${A(S)})
+          </button>
+          <details style="font-size:12px;color:var(--text-secondary);">
+            <summary style="cursor:pointer;padding:4px 0;">也可以展开后长按下方图片「存储到照片」</summary>
+            <img class="export-preview-img" src="${V}" alt="导出结果预览" style="margin-top:8px;" />
+          </details>
+        `;let w=R.querySelector("#btn-share-save");if(w)w.onclick=async()=>{try{await I0(W.blob,S,Q.title)}catch(z){if(z&&z.name!=="AbortError")v("系统分享失败，可改用下方下载按钮")}};R.querySelector("#btn-download-save").onclick=()=>{L0(W.blob,S),v("已开始下载")},q.textContent="重新生成导出文件",q.className="btn btn-ghost btn-sm btn-block"}catch(j){M.classList.add("hidden"),R.classList.remove("hidden"),R.innerHTML=`<div class="callout danger"><strong>导出失败：</strong>${A(j.message||"未知错误")}</div>`}finally{q.disabled=!1}}},()=>{if(V)URL.revokeObjectURL(V),V=null})}function u0({title:$,error:Z,onRetry:Y,onOpenSettings:Q}){let K=Boolean(Z&&Z.isCorsOrNetwork),G=Z&&(Z.rawText||Z.rawBody)||"",V=Array.isArray(Z?.errors)?Z.errors:[];F0(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">${A($||"AI 生成未成功")}</h3>
+        <button id="btn-err-close" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+
+      <div class="callout danger">
+        <strong>原因：</strong>${A(Z?.message||"未知错误")}
+      </div>
+
+      ${V.length>0?`<div class="callout"><strong>校验明细：</strong><br />${V.map(A).join("<br />")}</div>`:""}
+
+      ${K?`<div class="callout warn">
+              <strong>跨域（CORS）限制提示：</strong><br />
+              浏览器安全策略要求目标 AI 接口返回允许跨域的响应头（Access-Control-Allow-Origin）。本工具严格遵循设计文档不自建后端转发；如当前接口不支持浏览器直连，待接口最终确定后再确认解决方式。
+            </div>`:""}
+
+      ${G?`<details style="font-size:12px;color:var(--text-secondary);">
+              <summary style="cursor:pointer;">查看接口原始返回片段</summary>
+              <pre class="raw-pre">${A(G)}</pre>
+            </details>`:""}
+
+      <div class="btn-row">
+        ${Y?'<button id="btn-err-retry" class="btn btn-primary" type="button">重试</button>':""}
+        <button id="btn-err-settings" class="btn btn-secondary" type="button">检查接口设置</button>
+      </div>
+    `,(W,J)=>{W.querySelector("#btn-err-close").onclick=J;let X=W.querySelector("#btn-err-retry");if(X&&Y)X.onclick=()=>{J(),Y()};W.querySelector("#btn-err-settings").onclick=()=>{if(J(),Q)Q()}})}function $8({luts:$,canApply:Z,onApply:Y,onExport:Q,onDelete:K,onImportNew:G}){F0(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">本地 LUT 库 (${$.length})</h3>
+        <button id="btn-lib-close" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+
+      ${$.length===0?'<div class="callout">暂无本地保存的 .cube LUT。在编辑页生成或导入 LUT 后可点击「存入本地 LUT 库」复用。</div>':`<div class="lut-list">
+              ${$.map((V)=>`
+                  <div class="lut-item" data-id="${A(V.id)}">
+                    <div class="lut-item-info">
+                      <div class="lut-item-title">${A(V.title)}</div>
+                      <div class="lut-item-meta">${V.size}³ · ${V.colorSpace==="display-p3"?"Display P3":"sRGB"} · ${A(Z5(V.createdAt))}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-shrink:0;">
+                      ${Z?`<button class="btn btn-primary btn-sm" data-act="apply" data-id="${A(V.id)}" type="button">套用</button>`:""}
+                      <button class="btn btn-secondary btn-sm" data-act="export" data-id="${A(V.id)}" type="button">.cube</button>
+                      <button class="btn btn-danger btn-sm" data-act="delete" data-id="${A(V.id)}" type="button">删</button>
+                    </div>
+                  </div>
+                `).join("")}
+            </div>`}
+
+      <button id="btn-lib-import" class="btn btn-secondary btn-block" type="button">从文件导入 .cube</button>
+    `,(V,W)=>{V.querySelector("#btn-lib-close").onclick=W,V.querySelector("#btn-lib-import").onclick=()=>{W(),G()},V.querySelectorAll("button[data-act]").forEach((J)=>{let X=J.dataset.id,_=$.find((D)=>D.id===X);if(!_)return;J.onclick=()=>{if(J.dataset.act==="apply")W(),Y(_);else if(J.dataset.act==="export")Q(_);else if(J.dataset.act==="delete")K(_.id)}})})}function f8(){F0(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">AI 修图（后续能力）</h3>
+        <button id="btn-retouch-close" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+
+      <div class="callout warn">
+        <strong>画质影响提示（设计文档第 9 节）：</strong><br />
+        如果后续接入的 AI 修图方式会<strong>重新生成或重画画面</strong>，可能会改变原始像素细节、降低画质或产生构图偏移。<br />
+        本工具的<strong>默认风格调整始终采用「AI 给出颜色对应关系 → 程序生成 .cube LUT → WebGL 套回原图」</strong>，绝不重画照片。
+      </div>
+
+      <div class="callout">
+        <strong>规划状态：待确认</strong><br />
+        • 与当前 LUT 流程共用设置中的本地密钥与可配置 AI 接口机制。<br />
+        • 具体修图接口及是否需要独立图像编辑端点，待最终接口方案确定后补充接入。
+      </div>
+
+      <button id="btn-retouch-ok" class="btn btn-secondary btn-block" type="button">知道了</button>
+    `,($,Z)=>{$.querySelector("#btn-retouch-close").onclick=Z,$.querySelector("#btn-retouch-ok").onclick=Z})}var u8={home:"照片风格 LUT","style-input":"选择风格方式",recommendations:"AI 风格推荐",editor:"LUT 预览与导出",settings:"设置"},U={screen:"home",previousScreen:"home",settings:c0(),photo:null,refPhotos:[],textPrompt:"",styleIntensity:"standard",recommendationsResult:null,selectedRecId:null,colorSpec:null,lut:null,strength:1,splitCompare:!1,splitPos:0.5,savedSessionMeta:null,savedLutsCount:0},b0=null,Z8=null;function b8(){if(typeof b0==="function"){try{b0()}catch{}b0=null}}function m8(){if(!U.photo)return null;let $=U.screen==="settings"?U.previousScreen:U.screen;return{screen:$==="home"?"style-input":$,photo:{blob:U.photo.blob,fileName:U.photo.fileName,originalWidth:U.photo.originalWidth,originalHeight:U.photo.originalHeight,colorSpace:U.photo.colorSpace,profileName:U.photo.profileName,iccProfileBytes:U.photo.iccProfileBytes||null,wasHeic:U.photo.wasHeic,wasHeicConverted:U.photo.wasHeicConverted,heicNote:U.photo.heicNote||"",thumbDataUrl:U.photo.thumbDataUrl},refPhotos:U.refPhotos.map((Z)=>({id:Z.id,name:Z.name,blob:Z.blob,thumbDataUrl:Z.thumbDataUrl})),textPrompt:U.textPrompt,styleIntensity:U.styleIntensity||"standard",recommendationsResult:U.recommendationsResult,selectedRecId:U.selectedRecId,colorSpec:U.colorSpec,lut:U.lut?{title:U.lut.title,description:U.lut.description,size:U.lut.size,colorSpace:U.lut.colorSpace,domainMin:U.lut.domainMin,domainMax:U.lut.domainMax,data:U.lut.data}:null,strength:U.strength}}async function $0(){if(!U.photo)return;try{let $=m8();if(!$)return;await G5($),U.savedSessionMeta={screen:$.screen,fileName:$.photo.fileName,originalWidth:$.photo.originalWidth,originalHeight:$.photo.originalHeight,colorSpace:$.photo.colorSpace,thumbDataUrl:$.photo.thumbDataUrl,strength:$.strength,updatedAt:Date.now()}}catch{}}function e($=400){clearTimeout(Z8),Z8=setTimeout(()=>{$0()},$)}async function m0(){let $=await W5();return U.savedLutsCount=$.length,$}function g8(){let $=document.getElementById("top-title"),Z=document.getElementById("btn-back"),Y=document.getElementById("btn-settings");$.textContent=u8[U.screen]||"照片风格 LUT",Z.classList.toggle("hidden",U.screen==="home"),Y.classList.toggle("hidden",U.screen==="settings")}function y(){b8(),g8();let $=document.getElementById("screen-root");if($.classList.toggle("editor-mode",U.screen==="editor"),U.screen==="home")o5($,U,g);else if(U.screen==="style-input")a5($,U,g);else if(U.screen==="recommendations")s5($,U,g);else if(U.screen==="editor")b0=t5($,U,g);else if(U.screen==="settings")e5($,U,g);window.scrollTo(0,0)}function K8(){if(U.photo&&U.photo.previewCanvas)U.photo.previewCanvas.width=0,U.photo.previewCanvas.height=0}function Q8(){if(M0(U.settings))return!0;let $=j0(U.settings);return u0({title:"需要先配置 AI 接口",error:Error(`当前尚未配置：${$.join("、")}。请先在设置中填写你的 AI 接口与本地密钥（或在设置中开启「本地模拟调试模式」仅用于调试流程）。`),onRetry:null,onOpenSettings:()=>g.navigate("settings")}),!1}async function Y8($){if(!$)return;V0({title:"正在载入照片…",subtitle:"正在识别色域（Display P3 / sRGB）并准备低内存预览图"});try{let Z=await N5($,{maxPreviewDim:1600});if(K8(),U.photo=Z,U.refPhotos=[],U.textPrompt="",U.recommendationsResult=null,U.selectedRecId=null,U.colorSpec=null,U.lut=null,U.strength=1,U.splitCompare=!1,U.screen="style-input",await $0(),r(),Z.wasHeicConverted)v(`HEIC 已按原分辨率转为 JPEG（${Z.colorSpace==="display-p3"?"Display P3":"sRGB"}）`);y()}catch(Z){r(),v(Z.message||"读取照片失败",4000)}}async function d8($){if(!$||$.length===0)return;let Z=4-U.refPhotos.length,Y=Array.from($).slice(0,Z);if(Y.length===0){v("最多支持添加 4 张参考照片");return}V0({title:"正在添加参考照片…",subtitle:"仅用于提取色调风格"});try{for(let Q of Y){let K=await Q0(Q),G=await o0(K.element,K.width,K.height,260);U.refPhotos.push({id:`ref_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,name:Q.name||"reference.jpg",blob:Q,thumbDataUrl:G})}e(200),r(),y()}catch(Q){r(),v(Q.message||"参考图读取失败（若为 HEIC 请在 Safari 中选择）",3600)}}async function p8($){if(!$)return;try{let Z=await $.text(),Y=e0(Z,$.name.replace(/\.cube$/i,""));if(!U.photo){await i0({title:Y.title,description:Y.description,size:Y.size,colorSpace:Y.colorSpace,cubeText:z0(Y)}),await m0(),v(`已将「${Y.title}」存入本地 LUT 库`),y();return}U.lut=Y,U.colorSpec=null,U.strength=1,U.screen="editor",await $0(),v(`已载入 ${Y.size}³ LUT：${Y.title}`),y()}catch(Z){v(Z.message||"导入 .cube 失败",4000)}}async function G8($,{silent:Z=!1}={}){if(!$||!$.photo||!$.photo.blob)return!1;V0({title:"正在恢复上次编辑进度…",subtitle:$.photo.fileName||""});try{let Y=await Q0($.photo.blob),Q=k0(Y.element,Y.width,Y.height,1600,$.photo.colorSpace||"srgb");if(K8(),U.photo={...$.photo,originalWidth:$.photo.originalWidth||Y.width,originalHeight:$.photo.originalHeight||Y.height,previewCanvas:Q.canvas,previewWidth:Q.width,previewHeight:Q.height},U.refPhotos=Array.isArray($.refPhotos)?$.refPhotos:[],U.textPrompt=$.textPrompt||"",U.styleIntensity=$.styleIntensity||"standard",U.recommendationsResult=$.recommendationsResult||null,U.selectedRecId=$.selectedRecId||null,U.colorSpec=$.colorSpec||null,$.lut&&$.lut.data)U.lut={...$.lut,data:$.lut.data instanceof Float32Array?$.lut.data:new Float32Array($.lut.data)};else U.lut=null;U.strength=typeof $.strength==="number"?$.strength:1,U.splitCompare=!1;let K=$.screen||"style-input";if(K==="editor"&&!U.lut)K="style-input";if(K==="recommendations"&&!U.recommendationsResult)K="style-input";if(U.screen=K,r(),y(),!Z)v("已恢复上次编辑进度");return!0}catch{return r(),!1}}var g={navigate($){if($===U.screen)return;if($==="settings")U.previousScreen=U.screen;if(U.screen=$,$!=="settings"&&U.photo)e(200);y()},goBack(){if(U.screen==="settings")U.screen=U.previousScreen||"home";else if(U.screen==="editor")U.screen=U.recommendationsResult?"recommendations":"style-input";else if(U.screen==="recommendations")U.screen="style-input";else U.screen="home";y()},rerender(){y()},updateSettings($){U.settings=n0($)},pickPhotoFromLibrary(){let $=document.getElementById("input-photo-library");$.value="",$.click()},pickPhotoFromCamera(){let $=document.getElementById("input-photo-camera");$.value="",$.click()},pickReferencePhotos(){let $=document.getElementById("input-ref-photos");$.value="",$.click()},removeReferencePhoto($){U.refPhotos=U.refPhotos.filter((Z)=>Z.id!==$),e(200),y()},setTextPrompt($){U.textPrompt=$,e(500)},setStyleIntensity($){if(!["subtle","standard","bold"].includes($))return;U.styleIntensity=$,e(200)},importCubeFile(){let $=document.getElementById("input-import-cube");$.value="",$.click()},async requestRecommendations({avoidNames:$=[]}={}){if(!U.photo)return;if(!Q8())return;let Z=new AbortController;V0({title:"正在请 AI 分析照片并推荐风格…",subtitle:"仅发送缩小预览图给 AI，不改动原图",onCancel:()=>Z.abort()});try{let Y=await T0(U.photo.blob,U.settings.aiMaxImageDim||768),Q=await u5(U.settings,{sourceImagePayload:Y,avoidNames:$,styleIntensity:U.styleIntensity||"standard",signal:Z.signal});U.recommendationsResult=Q,U.selectedRecId=Q.recommendations[0]?.id||null,U.screen="recommendations",await $0(),r(),y()}catch(Y){r(),u0({title:"AI 风格推荐失败",error:Y,onRetry:()=>g.requestRecommendations({avoidNames:$}),onOpenSettings:()=>g.navigate("settings")})}},selectRecommendation($){U.selectedRecId=$,e(200),y()},async generateLutFromInputs(){await g._generateFullLut({selectedRecommendation:null})},async generateLutFromRecommendation($){await g._generateFullLut({selectedRecommendation:$})},async _generateFullLut({selectedRecommendation:$=null}={}){if(!U.photo)return;if(!Q8())return;let Z=new AbortController,Y=U.settings.lutSize===64?64:33;V0({title:"正在获取颜色对应关系…",subtitle:`AI 分析缩小图后，由程序拟合生成 ${Y}³ 3D LUT`,onCancel:()=>Z.abort()});try{let Q=U.settings.aiMaxImageDim||768,K=await T0(U.photo.blob,Q),G=[];for(let J of U.refPhotos)G.push(await T0(J.blob,Math.min(Q,640)));let V=await b5(U.settings,{sourceImagePayload:K,referenceImagePayloads:G,textPrompt:U.textPrompt,selectedRecommendation:$,styleIntensity:U.styleIntensity||"standard",signal:Z.signal});V0({title:`正在生成 ${Y}³ 3D LUT…`,subtitle:"拟合颜色对应关系并构建 .cube 查找表"}),await new Promise((J)=>setTimeout(J,16));let W=A5(V,Y);U.colorSpec=V,U.lut=W,U.strength=1,U.splitCompare=!1,U.screen="editor",await $0(),r(),y()}catch(Q){r(),u0({title:"风格 LUT 生成失败",error:Q,onRetry:()=>g._generateFullLut({selectedRecommendation:$}),onOpenSettings:()=>g.navigate("settings")})}},setStrength($){U.strength=Math.max(0,Math.min(1.5,$)),e(500)},toggleSplitCompare(){U.splitCompare=!U.splitCompare,y()},setSplitPos($){U.splitPos=$},toggleLutColorSpace(){if(!U.lut)return;U.lut={...U.lut,colorSpace:U.lut.colorSpace==="display-p3"?"srgb":"display-p3"},e(200),v(`已切换 LUT 色彩空间为 ${U.lut.colorSpace==="display-p3"?"Display P3":"sRGB"}`),y()},async saveCurrentLutToLibrary(){if(!U.lut)return;try{let $=z0(U.lut);await i0({title:U.lut.title,description:U.lut.description,size:U.lut.size,colorSpace:U.lut.colorSpace,cubeText:$}),await m0(),v(`已保存「${U.lut.title}」到本地 LUT 库`)}catch($){v($.message||"保存失败")}},async openLutLibrarySheet({applyToCurrentPhoto:$=!1}={}){let Z=await m0();$8({luts:Z,canApply:Boolean(U.photo)&&($||U.screen!=="home"),onApply:async(Y)=>{try{let Q=e0(Y.cubeText,Y.title);U.lut=Q,U.strength=1,U.screen="editor",await $0(),v(`已套用「${Q.title}」`),y()}catch(Q){v(Q.message||"LUT 解析失败")}},onExport:async(Y)=>{let Q=new Blob([Y.cubeText],{type:"text/plain;charset=utf-8"}),K=H0(Y.title,`${Y.size}x`,"cube");if(N0(Q,K))try{await I0(Q,K,Y.title);return}catch(G){if(G&&G.name==="AbortError")return}L0(Q,K),v(`已导出 ${K}`)},onDelete:async(Y)=>{await X5(Y),await g.openLutLibrarySheet({applyToCurrentPhoto:$}),y()},onImportNew:()=>g.importCubeFile()})},async resumeSavedSession(){let $=await l0();if(!$){U.savedSessionMeta=null,v("未找到可恢复的编辑记录"),y();return}if(!await G8($))v("上次进度恢复失败，请重新选择照片")},async discardSavedSession(){await V5(),U.savedSessionMeta=null,v("已清除本地缓存进度"),y()}};function c8(){document.getElementById("btn-back").onclick=()=>g.goBack(),document.getElementById("btn-settings").onclick=()=>g.navigate("settings"),document.getElementById("input-photo-library").addEventListener("change",($)=>{let Z=$.target.files?.[0];if(Z)Y8(Z)}),document.getElementById("input-photo-camera").addEventListener("change",($)=>{let Z=$.target.files?.[0];if(Z)Y8(Z)}),document.getElementById("input-ref-photos").addEventListener("change",($)=>{if($.target.files?.length)d8($.target.files)}),document.getElementById("input-import-cube").addEventListener("change",($)=>{let Z=$.target.files?.[0];if(Z)p8(Z)}),document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&U.photo)$0()}),window.addEventListener("pagehide",()=>{if(U.photo)$0()})}async function n8(){c8(),y(),await m0();let $=await l0();if($&&$.photo&&$.photo.fileName){if(U.savedSessionMeta={screen:$.screen,fileName:$.photo.fileName,originalWidth:$.photo.originalWidth,originalHeight:$.photo.originalHeight,colorSpace:$.photo.colorSpace,thumbDataUrl:$.photo.thumbDataUrl,strength:$.strength,updatedAt:$.updatedAt},!U.photo&&U.screen==="home"&&($.screen==="editor"||$.screen==="recommendations")){if(await G8($))return}}if(U.screen==="home")y()}n8();})();
+
+  </script>
+</body>
+</html>
