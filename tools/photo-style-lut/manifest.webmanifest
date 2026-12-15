@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "照片风格 LUT",
+  "short_name": "风格 LUT",
+  "description": "在 iPhone Safari 中通过 AI 颜色对应关系与 WebGL2 3D LUT 无损调整照片风格",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0c0e",
+  "theme_color": "#0b0c0e",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
