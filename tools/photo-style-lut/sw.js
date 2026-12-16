@@ -1,4 +1,4 @@
-const CACHE_NAME = 'photo-style-lut-v1.4.1-20261216-0042';
+const CACHE_NAME = 'photo-style-lut-v2.0.0-20261216-2352';
 const APP_SHELL = [
   './',
   './index.html',
